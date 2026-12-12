@@ -452,6 +452,223 @@ a.inline:hover{border-bottom-color:var(--green)}
 .owner ul{grid-template-columns:repeat(5,1fr)}
 @media (max-width:980px){ .owner ul{grid-template-columns:1fr 1fr} }
 @media (max-width:600px){ .owner ul{grid-template-columns:1fr} .brow{flex-direction:column;align-items:flex-start} }
+
+/* v4.3 readability pass. Type scale, contrast, labels in sentence case, key figures first.
+   No rule, number or sentence of the page was changed by this block. */
+:root{
+  --paper:#f2f5ef;
+  --card:#ffffff;
+  --ink:#121a15;
+  --soft:#2c362f;
+  --muted:#4a534c;
+  --line:#d2d8cf;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+}
+body{font-size:16px;line-height:1.6}
+
+/* header */
+.bname{font-size:20px}
+.bsub{font-size:12.5px;letter-spacing:0;text-transform:none}
+.tab{font-size:14.5px;padding:10px 13px 14px}
+.tab .tn{font-size:11px}
+.topnote{font-size:12.5px;line-height:1.5;letter-spacing:0}
+
+/* section head */
+.wrap{padding-top:34px}
+.sechead{margin-bottom:24px}
+.eyebrow{font-size:13.5px;letter-spacing:0;text-transform:none;color:var(--green);font-weight:600;margin-bottom:6px}
+.sechead h2{font-size:clamp(27px,3.3vw,38px);line-height:1.12}
+.lead{font-size:17.5px;line-height:1.55;color:var(--soft);max-width:800px;margin-top:12px}
+
+/* panels and forms */
+.panel-head{padding:15px 22px}
+.panel-head h3{font-size:19px}
+.panel-head .mini{font-size:13px}
+.pad{padding:20px 22px}
+.panel-note{font-size:13.5px;padding:13px 22px}
+.helper,.err,.hint{font-size:13.5px;line-height:1.5}
+.field{margin-bottom:17px}
+.field label{font-size:13.5px;letter-spacing:0;text-transform:none;color:var(--ink);font-weight:600}
+.field .labnote{font-size:13px;font-weight:400}
+.btn{font-size:14.5px}
+.btn.small{font-size:13px;padding:7px 11px}
+.cnum{font-size:11px}
+.ctitle{font-size:15px}
+.cbody{font-size:13.5px;line-height:1.5}
+.ctag{font-size:11px;letter-spacing:0;text-transform:none}
+.trow{font-size:13.5px}
+.dl{font-size:14px;grid-template-columns:128px 1fr}
+.dl dt{font-size:13px}
+.mono{font-size:13px}
+.next{font-size:13.5px}
+.empty-state{font-size:14.5px}
+.badge{font-size:11.5px;padding:4px 8px}
+.tag{font-size:10.5px;padding:2px 6px}
+
+/* key figures */
+.slabel{font-size:13px;letter-spacing:0;text-transform:none;color:var(--ink);font-weight:600;line-height:1.35}
+.stat{padding:16px 18px}
+.sval{font-size:38px;margin-top:6px}
+
+.sval.sm{font-size:34px}
+.ssub{font-size:13px;margin-top:6px;line-height:1.45}
+.settings{font-size:13.5px;padding:12px 16px}
+.rate input{font-size:14px}
+.honest-band{font-size:14px;line-height:1.55;padding:14px 18px;color:#4d3c1f}
+.honest-band .pill{font-size:12px;letter-spacing:0;text-transform:none;padding:3px 10px}
+.finding{font-size:14px;padding:14px 18px}
+.fline{grid-template-columns:210px minmax(0,1fr);gap:18px;padding:6px 0}
+.fline span{font-size:13.5px;color:var(--ink);font-weight:600}
+.fline p{font-size:14px;color:var(--soft)}
+
+/* triage */
+.sumstrip{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:20px}
+.sumitem{padding:15px 16px 14px;border-radius:8px;font-size:13.5px;line-height:1.35;color:var(--muted)}
+.sumitem b{display:block;font-family:var(--serif);font-size:34px;line-height:1.05;font-weight:600;margin:0 0 7px;font-variant-numeric:tabular-nums;color:var(--ink)}
+.legend{font-size:13.5px;padding:13px 22px;gap:6px 22px}
+.method .mcol{padding:18px 22px}
+.method h4{font-size:15.5px;margin-bottom:10px;letter-spacing:0}
+.method ol,.method ul{font-size:14.5px;color:var(--soft);padding-left:20px}
+.method li{margin-bottom:8px}
+.bc{padding:18px 20px 16px;margin-bottom:12px}
+.bc-id{font-size:12.5px;padding-top:5px}
+.bc-title{font-size:19px}
+.bc-meta{font-size:13.5px;margin-top:4px}
+.bc-right{gap:6px}
+.bc-grid{grid-template-columns:minmax(0,1.7fr) repeat(3,minmax(0,1fr));gap:18px;margin-top:14px;padding-top:14px}
+.bc-cell{font-size:13px;line-height:1.45}
+.bc-cell b{font-size:12.5px;letter-spacing:0;text-transform:none;color:var(--muted);margin-bottom:6px}
+.bc-cell .v{font-size:15.5px;font-weight:600}
+.yn{display:inline-flex;align-items:baseline;gap:7px;border:1px solid;border-radius:5px;padding:3px 10px 3px 9px;margin:0 6px 6px 0;font-size:13.5px;font-weight:700;white-space:nowrap}
+.yn i{font-style:normal;font-weight:500}
+.yn.yes{background:var(--green-soft);border-color:#b7cfbd;color:var(--green)}
+.yn.no{background:var(--red-soft);border-color:#dcc3bc;color:var(--red)}
+details.bc-why{margin-top:10px;font-size:13.5px;color:var(--soft);line-height:1.55}
+details.bc-why summary{cursor:pointer;color:var(--green);font-weight:600;width:max-content;max-width:100%}
+details.bc-why summary:hover{text-decoration:underline}
+details.bc-why p{margin-top:6px;max-width:920px}
+
+/* live queue and blind session */
+.qcard{padding:18px 20px}
+.qname{font-size:17px}
+.qmeta{font-size:13px;margin-top:3px}
+.qclaim{font-size:14.5px}
+.qhist{font-size:13.5px;padding:9px 12px}
+.qbtn{font-size:13px}
+.qres{font-size:13.5px}
+.rank{font-size:12.5px}
+.brow{font-size:14.5px;padding:9px 0}
+.brow em,.brow .mini{font-size:13px}
+.segbtn{font-size:13px;padding:6px 11px;min-width:42px}
+.seg .vtag{font-size:11px}
+.bhd{font-size:15px}
+.bitem .src{font-size:13px}
+.blindp .panel-head{align-items:center}
+.blindp .panel-head h3{margin-right:auto;font-size:17px}
+.blindp.slim .panel-head{border-bottom:0;padding:11px 18px}
+.blindp.slim{margin-bottom:20px}
+
+/* pilot */
+.bhead{font-size:13px}
+.bhead b{font-size:15px}
+.bamt{font-size:15px}
+.bucket{padding:16px}
+.bucket p{font-size:13px;line-height:1.5}
+.bucket .warnline{font-size:12.5px}
+.cmp{font-size:13.5px}
+.cmp-line{font-size:13.5px}
+.grant{padding:18px 20px;margin-bottom:12px}
+.gid{font-size:12.5px}
+.gtitle{font-size:19px}
+.gmeta{font-size:13.5px;margin-top:4px}
+.cost{font-size:12.5px}
+.confrow{font-size:13px}
+.confrow .pill{font-size:11px}
+.split-tag{font-size:12px}
+.checkrow{padding-top:10px;padding-bottom:10px;grid-template-columns:minmax(0,1fr) auto auto 60px}
+.clabel span{font-size:15px}
+.clabel em{font-size:13px}
+.match{font-size:11px}
+.gnote{font-size:13.5px;color:var(--soft);line-height:1.55}
+.glinks{font-size:12.5px}
+.hist h4{font-size:12.5px;letter-spacing:0;text-transform:none}
+.hrow{font-size:12.5px}
+.hrow .at{font-size:11.5px}
+.subhead{margin:32px 0 12px}
+.subhead h3{font-size:22px}
+.subhead .mini{font-size:13.5px}
+
+/* ledger */
+.owner{padding:20px 24px}
+.owner h3{font-size:20px}
+.owner p{font-size:14.5px;color:#e2e9e0;line-height:1.55}
+.owner-rules summary{cursor:pointer;color:#fff;font-size:14px;font-weight:600;margin-top:12px;width:max-content;max-width:100%}
+.owner-rules summary:hover{text-decoration:underline}
+.owner li{font-size:13px;line-height:1.5;color:#dde5db}
+.owner li b{font-size:13px;letter-spacing:0;text-transform:none;margin-bottom:4px}
+.lstats{gap:10px;margin-bottom:18px}
+.lstat{padding:11px 15px 10px;min-width:104px;border-radius:8px}
+.lstat b{font-family:var(--serif);font-size:26px;line-height:1.1;font-weight:600}
+.lstat span{font-size:12.5px;letter-spacing:0;text-transform:none}
+.flabel{font-size:13px;letter-spacing:0;text-transform:none;font-weight:600;color:var(--ink)}
+.chip{font-size:13.5px;padding:5px 12px}
+.filters select{font-size:13.5px}
+.fview{font-size:13.5px}
+.lcount{font-size:13.5px}
+.lhead{font-size:12.5px;letter-spacing:0;text-transform:none;font-weight:600;color:var(--soft)}
+.lrow{font-size:13.5px;padding:13px 14px}
+.lrow .eid{font-size:12.5px}
+.lhead .num{font-family:inherit;font-size:inherit}
+.num{font-size:12.5px}
+.trk{font-size:11px}
+.detbtn{font-size:12.5px;padding:4px 9px}
+.ldetail{font-size:14px;padding:15px 16px 17px}
+.lcheck{font-size:13px}
+.ldetail .costline{font-size:12.5px}
+.ldetail .src{font-size:13px}
+.logform h4{font-size:14.5px}
+.logform label{font-size:12.5px;letter-spacing:0;text-transform:none;font-weight:600;color:var(--ink)}
+.logform input,.logform textarea{font-size:14px}
+.logdone{font-size:13.5px;grid-template-columns:150px 1fr}
+.calib{margin-top:30px}
+.calib-head h3{font-size:22px}
+.calib-head .mini{font-size:13.5px}
+.calrow{font-size:14px}
+.cfunder b{font-size:15px}
+.cfunder span{font-size:13px}
+.bar span{font-size:11.5px}
+.cgap,.ccost{font-size:13px}
+.calib-note{font-size:13.5px}
+.foot{font-size:12.5px}
+
+:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+
+@media (min-width:981px){
+  .lhead,.lrow{grid-template-columns:104px 96px 78px minmax(0,1fr) 86px 152px 82px 92px 66px}
+}
+@media (max-width:980px){
+  .bc-grid{grid-template-columns:1fr 1fr}
+  .fline{grid-template-columns:1fr;gap:2px}
+  .checkrow{grid-template-columns:minmax(0,1fr) auto auto 60px}
+}
+@media (max-width:600px){
+  .panel-head{flex-wrap:wrap;gap:4px 12px}
+  .panel-head .mini{white-space:normal}
+  .tab{padding:8px 9px 11px;font-size:13px}
+  .bname{font-size:18px}
+  .bsub{font-size:11px}
+  .topnote{font-size:11.5px}
+  .lead{font-size:16px}
+  .sval{font-size:28px}
+  .sval.sm{font-size:22px}
+  .sumitem b{font-size:28px}
+  .clabel span{font-size:14px}
+  .segbtn{min-width:36px;padding:6px 8px}
+  .checkrow{grid-template-columns:1fr 1fr}
+  .bc-grid{grid-template-columns:1fr}
+  .dl,.logdone{grid-template-columns:1fr;gap:1px 0}
+  .dl dd,.logdone dd{margin-bottom:6px}
+}
 </style>
 </head>
 <body>
@@ -700,19 +917,19 @@ a.inline:hover{border-bottom-color:var(--green)}
     <div id="blind-pilot"></div>
 
     <div id="pilot-rest">
+      <div class="statbar" id="pilot-stats"></div>
       <div class="honest-band">
         <span class="pill">What these numbers are</span>
         <div><b>One reader, two columns. No outside reader has run.</b> Pass A and pass B are both the author's readings of the same public pages. They are not independent: when a review of the previous version questioned the external-use answer on PUB-04, both columns were changed from yes to no together. Agreement between them says one person can apply the wording the same way twice. It is not corrected for chance, and on the question-answered item pass A says yes to everything, so kappa there is zero.</div>
       </div>
+
+      <div class="finding" id="pilot-finding"></div>
 
       <div class="settings">
         <div class="grow">Binary answers, no 1 to 5 scales. A disagreement stays a disagreement. Cost is an estimate by artifact type. Nobody has been paid and nobody has been timed.</div>
         <label class="rate" for="rate-input">Reader rate $<input type="number" id="rate-input" value="90" min="0" step="5" inputmode="numeric"> / hour</label>
         <button class="btn ghost small" id="reset-pilot" type="button">Reset coding and demo entries</button>
       </div>
-
-      <div class="statbar" id="pilot-stats"></div>
-      <div class="finding" id="pilot-finding"></div>
 
       <div class="panel guardrails" style="margin-bottom:18px">
         <div class="panel-head">
@@ -757,6 +974,7 @@ a.inline:hover{border-bottom-color:var(--green)}
     <div class="owner">
       <h3>Owner and rules: a design, not an institution</h3>
       <p>The design gives the ledger to a Grant Verification Pool with three of five seats for outside evaluators. That body does not exist, and no funder has agreed to these rules. Funders and grantees would read and comment; nobody edits an outcome; a correction is appended with a date and a reason.</p>
+      <details class="owner-rules"><summary>The five rules: who pays, what a stop returns, log or silence, one answer, what stays private</summary>
       <ul>
         <li><b>Who pays</b>A 2% set-aside on each round. At the current estimate that pays for one check per <span id="own-break"></span> awarded, so a smaller grant costs more to check than it sets aside. A flat fee, or one check across a batch of small grants, would be needed. Neither is built here.</li>
         <li><b>What a stop returns</b>Only money that was paid out and not yet spent. Held money never left the funder. Spend is self-reported in the stop-log, and nothing here can enforce a refund.</li>
@@ -764,6 +982,7 @@ a.inline:hover{border-bottom-color:var(--green)}
         <li><b>One answer</b>A flagged applicant can file one answer within 14 days. It sits beside the flag. Neither is removed.</li>
         <li><b>What stays private</b>A 12 month embargo hides name, funder, exact amount, dates and claim from the public row, the public detail and the export. The export is always the public, masked file: the funder-view switch changes the screen only. Another funder running triage would need the name, so who gets funder view is an open question this page does not solve.</li>
       </ul>
+      </details>
     </div>
 
     <div class="lstats" id="ledger-stats"></div>
@@ -800,7 +1019,7 @@ a.inline:hover{border-bottom-color:var(--green)}
       <button class="btn ghost small" id="export-csv" type="button" title="Public export. An embargoed row is masked in this file even when Funder view is on.">Export public CSV</button>
       <span class="lcount" id="ledger-count"></span>
     </div>
-    <p class="helper" id="fview-note" style="margin:-4px 0 10px;font-size:11.5px"></p>
+    <p class="helper" id="fview-note" style="margin:-4px 0 12px"></p>
 
     <div class="lwrap">
       <div class="lhead">
@@ -814,7 +1033,7 @@ a.inline:hover{border-bottom-color:var(--green)}
         <h3>The donors' own signal against the outcome</h3>
         <span class="mini">Funding ratio at close, a number every public page carries. Five scored grants only.</span>
       </div>
-      <div class="calrow" style="border-top:1px solid var(--line);padding-top:8px;color:var(--muted);font-size:10px;letter-spacing:.09em;text-transform:uppercase">
+      <div class="calrow" style="border-top:1px solid var(--line);padding-top:8px;color:var(--soft);font-size:12.5px;font-weight:600">
         <div>Cohort</div><div>Funding ratio at close, then share whose claim held</div><div style="text-align:right">Held</div><div style="text-align:right">Est. check</div>
       </div>
       <div id="calibration"></div>
@@ -1050,6 +1269,7 @@ a.inline:hover{border-bottom-color:var(--green)}
     filter: {type:"all", status:"all", funder:"all"}, open: {}, openLog: {}, funderView: false
   };
   var session = null;
+  var blindOpen = {triage:false, pilot:false};
   var KEY = "cheapToBeWrong.v5";
 
   function clone(o){ return JSON.parse(JSON.stringify(o)); }
@@ -1260,6 +1480,7 @@ a.inline:hover{border-bottom-color:var(--green)}
   /* ---------- triage: back-test ---------- */
   function authorTrack(g){ return trackFor(g.pre, NEW_REC).track; }
   function chkDot(v){ return '<span class="chk"><span class="dot ' + (v ? "yes" : "no") + '"></span></span>'; }
+  function ynChip(label, v){ return '<span class="yn ' + (v ? "yes" : "no") + '"><i>' + label + '</i>' + (v ? "Yes" : "No") + '</span>'; }
   function claimWord(g){
     return g.claimSupported === false ? "claim refuted" : (g.claimSupported === "partial" ? "claim partly held" : (g.claimSupported === true ? "claim held" : "no check yet"));
   }
@@ -1275,12 +1496,12 @@ a.inline:hover{border-bottom-color:var(--green)}
         '<div class="bc-right"><span class="badge track ' + tr.track + '">' + TRACK_LABEL[tr.track] + '</span>' +
           '<span class="badge ' + st + '">' + ST_LABEL[st] + '</span></div></div>' +
       '<div class="bc-grid">' +
-        '<div class="bc-cell"><b>Author\'s three answers</b><div class="v">' + chkDot(g.pre.claim) + 'claim ' + chkDot(g.pre.art) + 'artifact ' + chkDot(g.pre.stop) + 'stop</div></div>' +
+        '<div class="bc-cell"><b>Author\'s three answers</b><div class="v">' + ynChip("Claim", g.pre.claim) + ynChip("Artifact", g.pre.art) + ynChip("Stop rule", g.pre.stop) + '</div></div>' +
         '<div class="bc-cell"><b>Funding ratio at close</b><div class="v">' + pct0(g.ev.ratio * 100) + '</div>' + esc(g.ev.ratioNote) + '</div>' +
         '<div class="bc-cell"><b>Donors\' decision</b><div class="v">' + (funded ? "Funded" : "Not funded") + '</div>' + (funded ? money(g.award) : "closed at $0 of " + money(g.goal)) + '</div>' +
         '<div class="bc-cell"><b>Outcome, read later</b><div class="v">' + ST_LABEL[st] + '</div>' + claimWord(g) + '</div>' +
       '</div>' +
-      '<div class="bc-why"><b>Why these answers.</b> ' + esc(g.pre.why) + ' <b>Track.</b> ' + esc(tr.why) + '</div>' +
+      '<details class="bc-why"><summary>Why these answers</summary><p>' + esc(g.pre.why) + ' <b>Track.</b> ' + esc(tr.why) + '</p></details>' +
     '</article>';
   }
   function renderTriage(){
@@ -1376,8 +1597,13 @@ a.inline:hover{border-bottom-color:var(--green)}
     var cfg = BLIND[kind], res = state.blind[kind];
     var active = !!(session && session.kind === kind);
     $(cfg.rest).hidden = active;
-    var h = '<div class="panel blindp"><div class="panel-head"><h3>' + cfg.title + '</h3><span class="mini">' +
-      (active ? "Session running · the rest of this tab is hidden" : (res ? "Recorded" : "None recorded yet")) + '</span></div><div class="pad">';
+    var foldable = !active && !res, folded = foldable && !blindOpen[kind];
+    var h = '<div class="panel blindp' + (folded ? ' slim' : '') + '"><div class="panel-head"><h3>' + cfg.title + '</h3><span class="mini">' +
+      (active ? "Session running · the rest of this tab is hidden" : (res ? "Recorded" : "None recorded yet")) + '</span>' +
+      (foldable ? '<button class="btn ghost small" type="button" data-btoggle="' + kind + '" aria-expanded="' + (folded ? "false" : "true") + '">' + (folded ? "Open" : "Close") + '</button>' : '') +
+      '</div>';
+    if(folded){ $(cfg.box).innerHTML = h + '</div>'; return; }
+    h += '<div class="pad">';
     if(active){
       var list = cfg.items();
       var allDone = list.every(function(g){ return session.items[g.id].ms != null; });
@@ -1799,6 +2025,10 @@ a.inline:hover{border-bottom-color:var(--green)}
       save(); renderAll(); return;
     }
     /* blind sessions */
+    if((el = t.closest("[data-btoggle]"))){
+      var kt = el.getAttribute("data-btoggle");
+      blindOpen[kt] = !blindOpen[kt]; renderBlind(kt); return;
+    }
     if((el = t.closest("[data-bsession]"))){
       var kind = el.getAttribute("data-bsession"), name = ($("#bname-" + kind).value || "").trim();
       if(name.length < 2){ $("#berr-" + kind).textContent = "Enter the name of the person answering."; return; }

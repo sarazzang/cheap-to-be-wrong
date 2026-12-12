@@ -5,11 +5,12 @@ Mangrove Grantmaking 50x hackathon, Track B (Evaluate).
 Prototype file: `index.html`. One file, no build step, no network calls, no tracking.
 Demo: `cheap_to_be_wrong_demo.mp4`, 3 minutes 32 seconds, 1440 × 900, subtitles burned in, no audio.
 
-Version 4.2, 12 Dec 2026. v4 answered the review of v3 (41.5/100). v4.1 fixed four things a
+Version 4.3, 12 Dec 2026. v4 answered the review of v3 (41.5/100). v4.1 fixed four things a
 review of v4 found. v4.2 comes from checking v4.1 against its own video: one stale number on the
 stop-log form, three sentences in this guide and the form text that no longer matched the file,
 and a video that never showed the link from the ledger back into the next triage. Section 2 lists
-them. The video was recorded again from the v4.2 file.
+them. v4.3 is a readability pass on the page and changes no rule, number or sentence: section 2
+says what moved. The video was recorded again from the v4.3 file.
 
 ---
 
@@ -86,7 +87,27 @@ check the length rule, and whether the form wants a spoken voiceover, before sub
 v4.2 was driven again in Chromium on 12 Dec 2026: the claim sheet to ledger flow, the draw stop
 and its refusal case, the masked row and its detail, the public export with the funder-view
 switch off and on (the two files are identical), the silent stop and the held re-application.
-No console errors and no page errors. The video is a recording of that same file.
+No console errors and no page errors.
+
+### What v4.3 changes
+
+The page was hard to read: small grey type, labels in capitals, and a long blind-session notice
+above the figures on two tabs. v4.3 changes the presentation only.
+
+| Before | v4.3 |
+| --- | --- |
+| Body text at 11 to 13 px in grey, labels in tracked capitals. | Larger type, darker text, labels in sentence case. |
+| The author's three answers on each proposal were three small dots. | Each answer is a label that reads Yes or No. |
+| "Why these answers" was open on all seven proposals. | It opens on a click. |
+| The blind-session box and its notice came before the figures on the triage and pilot tabs. | The box is one line with an Open button until a session runs or is recorded. It is still the first thing on the tab. |
+| On the pilot tab the caveat and the settings bar came before the four tiles. | The tiles come first, then the caveat, the findings and the settings bar. |
+| The five ledger rules were always open under the owner note. | They open on a click. The note that the pool does not exist stays visible. |
+
+Check: the text of all four tabs was read out of v4.2 and v4.3 in Chromium and compared. The
+differences are the Yes and No labels, the Open and Close controls, the one summary line above
+the five rules, and the order of the blocks on the pilot tab. The scripted checks listed above
+were run again on v4.3 and gave the same output as on v4.2. The video is a recording of the
+v4.3 file.
 
 ---
 
@@ -312,6 +333,7 @@ in the file whatever the screen shows.
 ## 12. Korean quick checklist (사라 님용)
 
 - **낼 것:** `index.html` + 새 영상 `cheap_to_be_wrong_demo.mp4`(3분 32초, 자막 burn-in, 무음) + 3번 섹션의 폼 문구와 AI 고지. 이전 영상들은 자막과 화면이 지금 파일과 안 맞아 못 씁니다.
+- **v4.3에서 고친 것:** 화면만 정리했습니다. 글자를 키우고 진하게, 세 답변은 Yes/No 라벨로, "Why these answers"와 원장의 다섯 규칙은 눌러야 펼쳐지게, 블라인드 상자는 한 줄로 접고, 검증 탭은 숫자 타일을 맨 위로. 규칙·숫자·문장은 바꾸지 않았고 v4.2와 화면 글자를 전부 대조했습니다.
 - **v4.2에서 고친 것:**
   1. stop-log 폼에서 지급 횟수를 바꾸면 "남은 회차" 숫자도 같이 바뀝니다(3회 지급이면 3회 미지급).
   2. 설명문의 환수 문장을 실제 계산(누적 지급 − 지출, 미지급분은 취소)대로 고쳤습니다.
