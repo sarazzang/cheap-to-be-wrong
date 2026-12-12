@@ -1,0 +1,2205 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cheap to Be Wrong · proposal triage and outcome ledger</title>
+<meta name="description" content="A pre-award triage and public outcome ledger for AI safety grantmakers, built on seven public Manifund records. Prototype for Mangrove Grantmaking 50x, Track B.">
+<style>
+:root{
+  --paper:#f6f4ee;
+  --card:#fffdf8;
+  --ink:#1a211c;
+  --muted:#62695f;
+  --line:#d9d5c9;
+  --green:#14532d;
+  --green-soft:#e7f0e8;
+  --amber:#8a4b0f;
+  --amber-soft:#fbefdd;
+  --red:#8a2c1d;
+  --red-soft:#f8e5e0;
+  --gray-soft:#ecebe4;
+  --blue-soft:#e8eef2;
+  --blue:#2c4a5e;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;background:var(--paper);color:var(--ink);
+  font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans","Liberation Sans","DejaVu Sans",sans-serif;
+}
+h1,h2,h3,h4{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;font-weight:600;margin:0;line-height:1.15}
+p{margin:0}
+button{font:inherit;color:inherit}
+[hidden]{display:none!important}
+
+/* header */
+.top{position:sticky;top:0;z-index:20;background:var(--paper);border-bottom:1px solid var(--line)}
+.top-in{max-width:1180px;margin:0 auto;padding:14px 24px 0;display:flex;flex-wrap:wrap;align-items:flex-end;gap:18px}
+.brand{display:flex;align-items:center;gap:10px;padding-bottom:12px}
+.mark{width:24px;height:24px;display:inline-flex;flex-direction:column;justify-content:center;gap:4px;padding:0 4px;border:1.5px solid var(--green);border-radius:3px}
+.mark i{display:block;height:3px;background:var(--green);border-radius:1px}
+.mark i:last-child{width:60%;background:var(--amber)}
+.bname{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;font-size:18px;letter-spacing:.01em}
+.bsub{display:block;font-family:inherit;font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin-top:2px}
+.tabs{display:flex;gap:2px;margin-left:auto}
+.tab{background:none;border:0;border-bottom:2px solid transparent;padding:10px 11px 14px;font-size:13px;color:var(--muted);cursor:pointer;white-space:nowrap}
+.tab:hover{color:var(--ink)}
+.tab[aria-selected="true"]{color:var(--green);border-bottom-color:var(--green);font-weight:600}
+.tab .tn{font-family:var(--mono);font-size:10px;color:#9aa094;margin-right:4px}
+.tab[aria-selected="true"] .tn{color:var(--green)}
+.topnote{flex-basis:100%;padding:6px 0 8px;font-size:11px;color:var(--muted);letter-spacing:.02em;border-top:1px solid var(--line);margin-top:-2px}
+
+.wrap{max-width:1180px;margin:0 auto;padding:28px 24px 72px}
+section[role="tabpanel"]{outline:none}
+.sechead{margin-bottom:20px}
+.eyebrow{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+.sechead h2{font-size:clamp(23px,3vw,31px);letter-spacing:-.01em}
+.lead{max-width:800px;margin-top:10px;color:var(--muted);font-size:15px}
+.lead b{color:var(--ink);font-weight:600}
+
+.cols{display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,.98fr);gap:22px;align-items:start}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:8px}
+.pad{padding:18px 20px}
+.panel-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:14px 20px;border-bottom:1px solid var(--line)}
+.panel-head h3{font-size:16.5px}
+.panel-head .mini{font-size:11.5px;color:var(--muted);white-space:nowrap}
+.panel-note{padding:12px 20px;font-size:12px;color:var(--muted);border-top:1px solid var(--line)}
+.panel-note b{color:var(--ink)}
+
+/* form */
+.field{margin-bottom:15px}
+.field:last-child{margin-bottom:0}
+.field label{display:block;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.field .labnote{text-transform:none;letter-spacing:0;font-size:12px;color:var(--muted);margin-left:6px}
+input[type="text"],input[type="number"],input[type="url"],textarea,select{
+  width:100%;background:#fff;border:1px solid var(--line);border-radius:6px;
+  padding:10px 12px;font:inherit;color:var(--ink);outline:none;
+}
+textarea{resize:vertical;min-height:70px;line-height:1.45}
+input:focus,textarea:focus,select:focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(20,83,45,.12)}
+select{appearance:none;background-image:linear-gradient(45deg,transparent 49%,var(--muted) 50%),linear-gradient(-45deg,transparent 49%,var(--muted) 50%);background-position:calc(100% - 16px) 53%,calc(100% - 11px) 53%;background-size:5px 5px,5px 5px;background-repeat:no-repeat;padding-right:34px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.money{display:flex;align-items:stretch;border:1px solid var(--line);border-radius:6px;background:#fff;overflow:hidden}
+.money:focus-within{border-color:var(--green);box-shadow:0 0 0 3px rgba(20,83,45,.12)}
+.money span{padding:10px 0 10px 12px;color:var(--muted);font-family:var(--mono);font-size:14px}
+.money input{border:0;border-radius:0;box-shadow:none!important;font-family:var(--mono);font-size:15px;padding-left:2px}
+.money input:focus{box-shadow:none}
+.helper{font-size:12px;color:var(--muted);margin-top:6px}
+.err{font-size:12px;color:var(--red);margin-top:6px}
+
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px}
+.btn{border:0;border-radius:6px;padding:10px 15px;background:var(--green);color:#fff;font-size:13.5px;font-weight:600;cursor:pointer;letter-spacing:.01em}
+.btn:hover{background:#0f3d22}
+.btn:disabled{background:#b9bcb4;cursor:not-allowed}
+.btn.ghost{background:transparent;color:var(--green);border:1px solid var(--line);font-weight:500}
+.btn.ghost:hover{background:#f1efe7;border-color:#bdb9ac}
+.btn.small{padding:6px 10px;font-size:12px}
+.btn.danger{background:transparent;color:var(--red);border:1px solid #dcc3bc;font-weight:500}
+.hint{font-size:12px;color:var(--muted)}
+.hint.warn{color:var(--amber)}
+
+/* checklist */
+.checklist{list-style:none;margin:0;padding:0}
+.checklist li{display:grid;grid-template-columns:26px 1fr;gap:10px;padding:13px 0;border-bottom:1px dashed var(--line)}
+.checklist li:last-child{border-bottom:0;padding-bottom:0}
+.cnum{font-family:var(--mono);font-size:10.5px;color:var(--muted);border:1px solid var(--line);border-radius:4px;height:20px;display:flex;align-items:center;justify-content:center;margin-top:1px}
+.ctitle{font-size:13.5px;font-weight:600}
+.cbody{font-size:12.5px;color:var(--muted);margin-top:3px;overflow-wrap:anywhere}
+.cbody em{font-style:normal;color:var(--ink)}
+.ctag{display:inline-block;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);border:1px solid var(--line);border-radius:3px;padding:1px 5px;margin-left:6px;vertical-align:1px}
+
+/* payment schedule */
+.sched{margin-bottom:16px}
+.tbar{display:flex;height:10px;border-radius:5px;overflow:hidden;background:#e9e6dc;margin:2px 0 9px}
+.tbar i{display:block;height:100%}
+.tbar .up{background:var(--green)}
+.tbar .on{background:#9dbfa6}
+.tbar .hold{background:#d8b37a}
+.trow{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 14px;font-size:12px}
+.trow b{font-family:var(--mono);font-weight:600}
+.trow span{color:var(--muted)}
+
+/* entry card */
+.entry-card{border-left:3px solid var(--green)}
+.entry-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.eid{font-family:var(--mono);font-size:13px;letter-spacing:.02em}
+.dl{margin:0;display:grid;grid-template-columns:118px 1fr;gap:7px 12px;font-size:13px}
+.dl dt{color:var(--muted);font-size:12px}
+.dl dd{margin:0;overflow-wrap:anywhere}
+.mono{font-family:var(--mono);font-size:12px}
+.next{margin-top:16px;padding-top:14px;border-top:1px solid var(--line);font-size:12.5px;color:var(--muted)}
+.next b{color:var(--ink)}
+.next ol{margin:6px 0 0;padding-left:18px}
+.empty-state{color:var(--muted);font-size:13.5px;padding:4px 0 2px}
+
+/* badges and tags */
+.badge{display:inline-block;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;font-weight:600;padding:3px 7px;border-radius:3px;white-space:nowrap}
+.badge.verified{background:var(--green-soft);color:var(--green)}
+.badge.partial{background:var(--amber-soft);color:var(--amber)}
+.badge.stopped{background:var(--red-soft);color:var(--red)}
+.badge.pending{background:var(--gray-soft);color:#4b5348}
+.badge.closed{background:#fff;border:1px dashed #b8b3a5;color:var(--muted)}
+.badge.honest{background:#fff;border:1px solid #9dbfa6;color:var(--green);margin-left:4px}
+.badge.silent{background:#fff;border:1px solid #d8b3a9;color:var(--red);margin-left:4px}
+.badge.track{background:#fff;border:1px solid #c9c4b6;color:var(--ink);font-weight:600}
+.badge.track.std{background:var(--green-soft);border-color:#b7cfbd;color:var(--green)}
+.badge.track.long{background:var(--blue-soft);border-color:#c3d2dc;color:var(--blue)}
+.badge.track.hold{background:var(--amber-soft);border-color:#e6cda8;color:var(--amber)}
+.tag{display:inline-block;font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;border-radius:3px;padding:1px 5px;border:1px solid var(--line);color:var(--muted);background:#fff;white-space:nowrap}
+.tag.pub{color:var(--blue);border-color:#c3d2dc;background:var(--blue-soft)}
+.tag.ill{color:var(--amber);border-color:#e6cda8;background:var(--amber-soft)}
+.tag.emb{color:var(--amber);border-color:#e6cda8;background:#fff}
+.tag.fonly{color:var(--red);border-color:#dcc3bc;background:#fff}
+
+/* stats */
+.statbar{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:13px 15px}
+.slabel{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.sval{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;font-size:28px;letter-spacing:-.01em;margin-top:4px;font-variant-numeric:tabular-nums;line-height:1.1}
+.sval.sm{font-size:22px}
+.sval.up{color:var(--amber)}
+.sval.down{color:var(--green)}
+.ssub{font-size:11.5px;color:var(--muted);margin-top:3px;line-height:1.4}
+.ssub b{color:var(--ink)}
+
+.settings{display:flex;flex-wrap:wrap;align-items:center;gap:14px;padding:11px 15px;background:#efece3;border:1px solid var(--line);border-radius:8px;margin-bottom:16px;font-size:12.5px;color:var(--muted)}
+.settings .grow{flex:1 1 320px}
+.rate{display:inline-flex;align-items:center;gap:6px}
+.rate input{width:74px;padding:5px 8px;font-family:var(--mono);font-size:13px;text-align:right}
+
+/* honesty banner */
+.honest-band{display:flex;gap:10px;align-items:flex-start;background:#fdf8ee;border:1px solid #e8d9bf;border-radius:8px;padding:12px 15px;margin-bottom:16px;font-size:12.5px;color:#5d4a2a}
+.honest-band b{color:var(--ink)}
+.honest-band .pill{flex:0 0 auto;font-size:10px;letter-spacing:.08em;text-transform:uppercase;background:#fff;border:1px solid #e8d9bf;border-radius:20px;padding:2px 8px;color:var(--amber);margin-top:1px}
+
+.finding{background:#f1eee4;border-left:3px solid var(--green);border-radius:0 6px 6px 0;padding:12px 16px;margin:0 0 16px;font-size:12.5px}
+.fline{display:grid;grid-template-columns:190px minmax(0,1fr);gap:14px;padding:3px 0}
+.fline span{font-size:11.5px;color:var(--muted)}
+.fline p{font-size:12.5px}
+
+/* triage */
+.sumstrip{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.sumitem{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:7px 12px;font-size:12px;color:var(--muted)}
+.sumitem b{color:var(--ink);font-family:var(--mono);font-size:14px;margin-right:6px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:11.5px;color:var(--muted);padding:11px 20px;border-top:1px solid var(--line)}
+.legend b{color:var(--ink);font-weight:600}
+.method{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.method .mcol{padding:16px 20px}
+.method .mcol+.mcol{border-left:1px solid var(--line)}
+.method h4{font-size:13px;margin-bottom:8px;letter-spacing:.02em}
+.method ol,.method ul{margin:0;padding-left:16px;font-size:12.5px;color:var(--muted)}
+.method li{margin-bottom:6px}
+.method li b{color:var(--ink);font-weight:600}
+
+.bc{border:1px solid var(--line);border-radius:8px;background:var(--card);padding:14px 16px;margin-bottom:10px}
+.bc-top{display:flex;gap:10px;align-items:flex-start;justify-content:space-between}
+.bc-id{flex:0 0 auto;font-family:var(--mono);font-size:11.5px;color:var(--muted);padding-top:2px}
+.bc-main{flex:1 1 auto;min-width:0}
+.bc-title{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;font-size:16px;line-height:1.25}
+.bc-meta{font-size:11.5px;color:var(--muted);margin-top:3px}
+.bc-right{flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-end;gap:5px}
+.bc-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
+.bc-cell{font-size:11.5px;color:var(--muted)}
+.bc-cell b{display:block;font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:#8b9187;margin-bottom:3px;font-weight:600}
+.bc-cell .v{color:var(--ink);font-size:12.5px}
+.chk{display:inline-flex;align-items:center;gap:4px;margin-right:8px;font-family:var(--mono);font-size:11px}
+.chk .dot{width:6px;height:6px}
+.bc-why{margin-top:9px;font-size:12px;color:var(--muted);line-height:1.45}
+.bc-why b{color:var(--ink);font-weight:600}
+
+/* live queue */
+.qcard{border:1px solid var(--line);border-radius:8px;background:var(--card);padding:14px 16px;margin-bottom:10px}
+.qtop{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.qname{font-size:14.5px;font-weight:600}
+.qmeta{font-size:11.5px;color:var(--muted);margin-top:2px}
+.qhist{margin-top:9px;font-size:12px;padding:7px 10px;border-radius:6px;background:#f4f2ea;color:var(--muted)}
+.qhist.silent{background:var(--red-soft);color:var(--red)}
+.qhist.verified{background:var(--green-soft);color:var(--green)}
+.qhist.new{background:var(--gray-soft);color:#4b5348}
+.qchecks{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.qbtn{border:1px solid var(--line);background:#fff;border-radius:20px;padding:4px 11px;font-size:12px;cursor:pointer;color:var(--muted)}
+.qbtn.on{background:var(--green);border-color:var(--green);color:#fff}
+.qres{margin-top:10px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:12px;color:var(--muted)}
+.rank{font-family:var(--mono);font-size:11.5px}
+.rank .arrow{color:var(--amber);margin:0 4px}
+
+/* pilot */
+.guardrails{margin-bottom:16px}
+.guardrails .panel-head{align-items:center}
+.guardrails .rate{font-size:12px;color:var(--muted)}
+.guardrails .rate input{background:#fff;width:112px}
+.buckets{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.bucket{border:1px solid var(--line);border-radius:8px;padding:14px;background:#fff}
+.bucket.ring{background:#fdf8ee;border-color:#e8d9bf}
+.bucket.ctl{background:#f3f6f8;border-color:#ccd9e2}
+.bhead{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:11.5px;color:var(--muted)}
+.bhead b{font-size:13.5px;color:var(--ink)}
+.bamt{font-family:var(--mono);font-size:14px;color:var(--ink)}
+.bbar{height:7px;background:#e9e6dc;border-radius:4px;overflow:hidden;margin:9px 0 8px}
+.bbar i{display:block;height:100%;background:var(--green)}
+.bucket.ring .bbar i{background:#b8792f}
+.bucket.ctl .bbar i{background:#5d7f96}
+.bucket p{font-size:11.5px;color:var(--muted);line-height:1.45}
+.bucket .warnline{display:block;margin-top:6px;color:var(--amber);font-size:11px}
+.cmp{display:flex;gap:8px;align-items:flex-start;font-size:12px;color:var(--muted);margin-top:14px;line-height:1.45}
+.cmp input{margin-top:2px}
+.cmp-line{margin-top:8px;font-size:12px;color:var(--red);background:var(--red-soft);border-radius:6px;padding:10px 12px}
+
+.grant{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:15px 17px;margin-bottom:11px}
+.grant-head{display:grid;grid-template-columns:86px minmax(0,1fr) auto;gap:12px;align-items:start}
+.gid{font-family:var(--mono);font-size:11.5px;color:var(--muted);padding-top:3px;line-height:1.7}
+.gtitle{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;font-size:16.5px;line-height:1.25}
+.gmeta{font-size:11.5px;color:var(--muted);margin-top:3px}
+.gright{text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.cost{font-size:11px;color:var(--muted);font-family:var(--mono)}
+.confrow{display:flex;align-items:center;gap:8px;margin:10px 0 2px 82px;font-size:11.5px;color:var(--muted);flex-wrap:wrap}
+.confrow .pill{display:inline-block;font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;border-radius:3px;padding:1px 5px;border:1px solid var(--line);color:var(--muted);background:#fff}
+.split-tag{font-size:10.5px;letter-spacing:.04em;color:var(--amber);font-weight:600}
+.checkrow{display:grid;grid-template-columns:minmax(0,1fr) auto auto 52px;gap:10px;align-items:center;padding:8px 0 8px 82px;border-top:1px dashed #e6e2d7}
+.checkrow:first-of-type{border-top:1px solid #e6e2d7;margin-top:8px}
+.clabel span{display:block;font-size:13px;font-weight:600}
+.clabel em{display:block;font-style:normal;font-size:11.5px;color:var(--muted);margin-top:1px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:5px;overflow:hidden;background:#fff}
+.seg .vtag{font-family:var(--mono);font-size:10px;color:var(--muted);display:flex;align-items:center;padding:0 6px;background:#f3f1e9;border-right:1px solid var(--line)}
+.segbtn{border:0;background:#fff;padding:5px 9px;font-size:11.5px;cursor:pointer;min-width:38px}
+.segbtn:hover{background:#f3f1e9}
+.segbtn.on{background:var(--green);color:#fff;font-weight:600}
+.segbtn.on[data-val="0"]{background:var(--red)}
+.match{font-size:10px;letter-spacing:.06em;text-transform:uppercase;text-align:right}
+.match.same{color:#8b9187}
+.match.diff{color:var(--amber);font-weight:700}
+.gnote{margin:10px 0 0 82px;font-size:12px;color:var(--muted);max-width:840px;line-height:1.5}
+.glinks{margin:8px 0 0 82px;font-size:11.5px;font-family:var(--mono);display:flex;flex-wrap:wrap;gap:4px 14px}
+.glinks a{color:var(--green);text-decoration:none;border-bottom:1px solid #bcd0c2}
+.glinks a:hover{border-bottom-color:var(--green)}
+a.inline{color:var(--green);text-decoration:none;border-bottom:1px solid #bcd0c2;overflow-wrap:anywhere}
+a.inline:hover{border-bottom-color:var(--green)}
+
+/* edit history */
+.hist{margin:10px 0 0 82px;border-top:1px dashed var(--line);padding-top:9px}
+.hist h4{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.hrow{display:grid;grid-template-columns:104px 1fr 190px;gap:8px;align-items:center;font-size:11.5px;color:var(--muted);padding:3px 0}
+.hrow .at{font-family:var(--mono);font-size:10.5px}
+.hrow b{color:var(--ink);font-weight:600}
+.hrow input{padding:3px 7px;font-size:11px;border-radius:4px}
+
+/* sections inside a tab */
+.subhead{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:26px 0 10px}
+.subhead h3{font-size:18px}
+.subhead .mini{font-size:11.5px;color:var(--muted);max-width:640px;text-align:right}
+
+/* ledger */
+.owner{background:#123a26;color:#f1efe6;border-radius:8px;padding:18px 20px;margin-bottom:16px}
+.owner h3{color:#fff;font-size:17px;margin-bottom:6px}
+.owner p{font-size:12.5px;color:#d7ded5;max-width:880px}
+.owner ul{margin:12px 0 0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.owner li{font-size:11.5px;color:#d7ded5;border-top:1px solid #2e5a40;padding-top:9px;line-height:1.45}
+.owner li b{display:block;color:#fff;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:3px}
+
+.lstats{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.lstat{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:7px 11px;min-width:86px}
+.lstat b{display:block;font-family:var(--mono);font-size:16px;font-variant-numeric:tabular-nums}
+.lstat span{font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+
+.filters{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:10px}
+.fgroup{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.flabel{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-right:2px}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:20px;padding:4px 11px;font-size:12px;cursor:pointer}
+.chip:hover{border-color:#b8b3a5}
+.chip.on{background:var(--green);border-color:var(--green);color:#fff}
+.filters select{width:auto;padding:5px 30px 5px 10px;font-size:12px;border-radius:20px;background-color:var(--card)}
+.fview{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);margin-left:6px}
+.lcount{margin-left:auto;font-size:12px;color:var(--muted)}
+
+.lwrap{border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--card)}
+.lhead,.lrow{display:grid;grid-template-columns:104px 92px 76px minmax(0,1fr) 84px 150px 82px 78px 62px;gap:9px;align-items:center}
+.lhead{padding:10px 14px;background:#efece3;border-bottom:1px solid var(--line);font-size:10px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+.lgroup{border-bottom:1px solid var(--line)}
+.lgroup:last-child{border-bottom:0}
+.lrow{padding:11px 14px;font-size:12.5px}
+.lrow.open{background:#fbf9f2}
+.lrow .eid{font-size:11.5px}
+.lrow .tag{margin-top:3px}
+.trk{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 5px;border-radius:3px;background:#eeece2;font-family:var(--mono);font-size:10px;color:var(--ink);white-space:nowrap;max-width:100%;overflow:hidden}
+.claimcell{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.masked{color:#8b9187;font-style:italic}
+.num{text-align:right;font-variant-numeric:tabular-nums;font-family:var(--mono);font-size:11.5px}
+.detcell{text-align:right}
+.detbtn{border:1px solid var(--line);background:#fff;border-radius:4px;padding:3px 8px;font-size:11px;cursor:pointer;color:var(--muted)}
+.detbtn:hover{color:var(--ink);border-color:#b8b3a5}
+.ldetail{padding:13px 15px 15px;background:#faf8f1;border-top:1px dashed var(--line);font-size:12.5px}
+.lchecks{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:9px}
+.lcheck{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:20px;padding:3px 10px;background:#fff;font-size:11.5px}
+.dot{width:7px;height:7px;border-radius:50%;background:#b8b3a5;display:inline-block}
+.dot.yes{background:#2f7d4f}.dot.no{background:#a5402e}.dot.split{background:#c98a2b}
+.lnote{color:var(--muted);max-width:840px;margin-top:6px}
+.ldetail .warn{color:var(--red);margin-top:6px}
+.ldetail .ok{color:var(--green);margin-top:6px}
+.ldetail .costline{color:var(--muted);margin-top:6px;font-family:var(--mono);font-size:11.5px}
+.ldetail .src{margin-top:8px;font-size:11.5px;color:var(--muted);display:flex;flex-wrap:wrap;gap:4px 16px}
+.logform{margin-top:12px;border:1px solid #dcc3bc;background:#fff;border-radius:6px;padding:12px 14px}
+.logform h4{font-size:12px;margin-bottom:8px}
+.logform .two{margin-bottom:10px}
+.logform label{display:block;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.logform input,.logform textarea{padding:7px 9px;font-size:12.5px}
+.logdone{display:grid;grid-template-columns:118px 1fr;gap:4px 10px;font-size:11.5px;margin-top:8px}
+.logdone dt{color:var(--muted)}
+.logdone dd{margin:0}
+
+/* calibration */
+.calib{margin-top:24px}
+.calib-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:10px}
+.calib-head h3{font-size:18px}
+.calib-head .mini{font-size:11.5px;color:var(--muted)}
+.calrow{display:grid;grid-template-columns:150px minmax(0,1fr) 74px 72px;gap:14px;align-items:center;padding:11px 0;border-top:1px solid var(--line);font-size:12.5px}
+.calrow:first-of-type{border-top:0}
+.cfunder b{display:block;font-size:13px}
+.cfunder span{font-size:11px;color:var(--muted)}
+.cbars{display:grid;gap:4px}
+.bar{display:grid;grid-template-columns:1fr 98px;align-items:center;gap:8px}
+.bar .track{height:7px;background:#e9e6dc;border-radius:4px;overflow:hidden}
+.bar i{display:block;height:100%;background:#a7b1a5}
+.bar.v i{background:var(--green)}
+.bar span{font-size:10.5px;color:var(--muted);font-family:var(--mono);text-align:right}
+.cgap{text-align:right;font-family:var(--mono);font-size:12px;font-weight:600}
+.cgap.pos{color:var(--amber)}
+.cgap.neg{color:var(--green)}
+.ccost{text-align:right;font-family:var(--mono);font-size:12px;color:var(--muted)}
+.calib-note{font-size:11.5px;color:var(--muted);margin-top:12px;max-width:860px}
+
+/* footer */
+.foot{border-top:1px solid var(--line);margin-top:24px;padding:16px 0 0;font-size:11.5px;color:var(--muted);display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:space-between}
+
+@media (max-width:980px){
+  .cols{grid-template-columns:1fr}
+  .statbar{grid-template-columns:1fr 1fr}
+  .buckets{grid-template-columns:1fr}
+  .owner ul{grid-template-columns:1fr 1fr}
+  .method{grid-template-columns:1fr}
+  .method .mcol+.mcol{border-left:0;border-top:1px solid var(--line)}
+  .bc-grid{grid-template-columns:1fr 1fr}
+  .lhead{display:none}
+  .lrow{grid-template-columns:1fr 1fr;gap:6px 14px;padding:13px}
+  .lrow>div{min-width:0}
+  .lrow>div::before{content:attr(data-label);display:block;font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:1px}
+  .lrow .claimcell{white-space:normal;max-width:100%}
+  .lrow .c-claim{grid-column:1 / -1}
+  .lrow .c-actions{grid-column:1 / -1;text-align:right}
+  .lrow .detcell::before{display:none}
+  .num{text-align:left}
+  .calrow{grid-template-columns:1fr;gap:8px;padding:14px 0}
+  .fline{grid-template-columns:1fr;gap:2px}
+  .cgap,.ccost{text-align:left}
+  .bar{grid-template-columns:1fr 120px}
+  .top-in{padding:12px 16px 0;gap:8px}
+  .wrap{padding:22px 16px 56px}
+  .confrow,.checkrow,.gnote,.glinks,.hist{margin-left:0;padding-left:0}
+  .hrow{grid-template-columns:96px 1fr;gap:4px}
+  .hrow input{grid-column:1 / -1}
+}
+@media (max-width:600px){
+  .top{position:static}
+  .honest-band{flex-direction:column;gap:8px}
+  .honest-band .pill{align-self:flex-start}
+  .tabs{margin-left:0;order:3;width:100%;overflow-x:auto;gap:0}
+  .tab{padding:8px 9px 11px;font-size:12px}
+  .tab .tn{display:none}
+  .brand{padding-bottom:6px;gap:8px}
+  .bname{font-size:17px}
+  .bsub{font-size:10px}
+  .topnote{order:4;font-size:10px;padding:4px 0 6px}
+  .two{grid-template-columns:1fr}
+  .statbar{grid-template-columns:1fr 1fr;gap:8px}
+  .sval{font-size:24px}
+  .sval.sm{font-size:19px}
+  .checkrow{grid-template-columns:1fr 1fr;padding-left:0;gap:8px}
+  .clabel{grid-column:1 / -1}
+  .seg{width:100%}
+  .segbtn{flex:1}
+  .match{display:none}
+  .grant-head{grid-template-columns:1fr auto}
+  .gid{grid-column:1 / -1;padding-top:0}
+  .clabel span{font-size:12.5px}
+  .segbtn{min-width:34px;padding:5px 7px}
+  .owner ul{grid-template-columns:1fr}
+  .bc-grid{grid-template-columns:1fr}
+  .bc-top{flex-wrap:wrap}
+}
+@media print{
+  .top,.settings,.filters,.actions,.detbtn,.cmp,.guardrails .rate{display:none!important}
+  body{background:#fff}
+}
+
+/* v4 additions */
+.badge.refuted{background:var(--red-soft);color:var(--red)}
+.badge.track.wait{background:var(--gray-soft);border-color:#d3d0c5;color:#4b5348}
+.blindp{margin-bottom:16px;border-left:3px solid var(--blue)}
+.bitem{border:1px solid var(--line);border-radius:8px;background:#fff;padding:12px 14px;margin-bottom:10px}
+.bhd{display:flex;justify-content:space-between;gap:12px;align-items:baseline;font-size:13.5px}
+.bitem .src{margin:6px 0 8px;font-size:11.5px;display:flex;gap:14px;flex-wrap:wrap}
+.brow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:7px 0;border-top:1px dashed #e6e2d7;font-size:13px}
+.brow > span:first-child{font-weight:600}
+.brow em{display:block;font-style:normal;font-weight:400;font-size:11.5px;color:var(--muted)}
+.brow .mini{font-size:11.5px;color:var(--muted);font-weight:400}
+.qclaim{font-size:12.5px;color:var(--ink);margin:8px 0 6px}
+.qcard .logdone{margin:0 0 6px}
+.logdone{grid-template-columns:132px 1fr}
+.logform.ok{border-color:#b7cfbd;background:#f7fbf7}
+.logform.late{border-color:#dcc3bc;background:#fdf6f4}
+.logform textarea{width:100%}
+.owner ul{grid-template-columns:repeat(5,1fr)}
+@media (max-width:980px){ .owner ul{grid-template-columns:1fr 1fr} }
+@media (max-width:600px){ .owner ul{grid-template-columns:1fr} .brow{flex-direction:column;align-items:flex-start} }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-in">
+    <div class="brand">
+      <span class="mark" aria-hidden="true"><i></i><i></i></span>
+      <div>
+        <span class="bname">Cheap to Be Wrong</span>
+        <span class="bsub">Proposal triage and outcome ledger</span>
+      </div>
+    </div>
+    <nav class="tabs" role="tablist" aria-label="Prototype screens">
+      <button class="tab" role="tab" id="tab-btn-triage" aria-controls="panel-triage" aria-selected="true"><span class="tn">1</span>Proposal triage</button>
+      <button class="tab" role="tab" id="tab-btn-claim" aria-controls="panel-claim" aria-selected="false"><span class="tn">2</span>Claim sheet</button>
+      <button class="tab" role="tab" id="tab-btn-pilot" aria-controls="panel-pilot" aria-selected="false"><span class="tn">3</span>Verification pilot</button>
+      <button class="tab" role="tab" id="tab-btn-ledger" aria-controls="panel-ledger" aria-selected="false"><span class="tn">4</span>Outcome ledger</button>
+    </nav>
+    <div class="topnote">Prototype for Mangrove Grantmaking 50x, Track B. Seven public Manifund records (six funded, one closed unfunded) read on 12 Dec 2026. Invented rows are labelled and kept out of every public count. No outside reader, pool or funder exists yet. One file, no network calls.</div>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <!-- ============================ 1. TRIAGE ============================ -->
+  <section id="panel-triage" role="tabpanel" aria-labelledby="tab-btn-triage" tabindex="0">
+    <div class="sechead">
+      <div class="eyebrow">Reviewer view · before the money moves</div>
+      <h2>Sort the proposals before the money moves.</h2>
+      <p class="lead">A reviewer answers three yes or no questions about the proposal text, then looks up the applicant's record in the outcome ledger. <b>The answers decide the track. The record decides the terms.</b> Nothing on this screen scores how good the idea is.</p>
+    </div>
+
+    <div id="blind-triage"></div>
+
+    <div id="triage-rest">
+      <div class="sumstrip" id="triage-sum"></div>
+
+      <div class="panel" style="margin-bottom:16px">
+        <div class="panel-head">
+          <h3>The rule, exactly as the page runs it</h3>
+          <span class="mini">Applied in this order; the first line that fits decides</span>
+        </div>
+        <div class="method">
+          <div class="mcol">
+            <h4>Three questions about the text</h4>
+            <ol>
+              <li><b>One falsifiable claim.</b> A sentence a stranger could mark true or false from the artifact, without asking the applicant.</li>
+              <li><b>A six-month artifact.</b> An address, not a promise: a repository, a dataset, a paper, a live URL.</li>
+              <li><b>A stop rule.</b> A trigger written in advance, and what gets logged if it fires.</li>
+            </ol>
+          </div>
+          <div class="mcol">
+            <h4>Track</h4>
+            <ol>
+              <li><b>Unanswered silent stop on record:</b> hold.</li>
+              <li><b>No falsifiable claim:</b> hold.</li>
+              <li><b>Claim and artifact:</b> standard, 30% up front and 70% on the check. A missing stop rule goes back as a revise note.</li>
+              <li><b>Claim and stop rule, no artifact:</b> long-horizon, 50/50, read at month 18 with no binary check.</li>
+              <li><b>Claim alone:</b> hold.</li>
+            </ol>
+          </div>
+        </div>
+        <div class="legend">
+          <span><b>Verified row on record:</b> first in its track, 60% up front without a cash-flow review.</span>
+          <span><b>Answered silent stop, for 12 months:</b> after first-time applicants, 30% up front only.</span>
+          <span><b>Anything else:</b> normal terms.</span>
+        </div>
+      </div>
+
+      <div class="subhead">
+        <h3>Back-test on seven public proposals</h3>
+        <span class="mini">The author's codes, read from the proposal text, set beside what the donors did and what happened later.</span>
+      </div>
+      <div id="triage-list"></div>
+
+      <div class="finding" id="triage-finding" style="margin-top:14px"></div>
+
+      <div class="honest-band" style="margin-top:4px">
+        <span class="pill">Caveat</span>
+        <div><b>These codes were written after the outcomes were known.</b> One person, seven hand-picked pages, hindsight. The table shows what the rule does to a proposal. It cannot show that the rule predicts anything, and on these seven it does not sort the outcomes. The test that could say more is at the top of this tab: a coder who has not seen the outcomes, on proposals nobody has scored.</div>
+      </div>
+
+      <div class="subhead">
+        <h3>Live queue</h3>
+        <span class="mini">Four invented applicants, plus anything submitted from the claim sheet. Answer the three questions as the reviewer and watch the track, the terms and the position change.</span>
+      </div>
+      <div id="queue"></div>
+    </div>
+
+    <div class="foot">
+      <span>Cheap to Be Wrong · prototype · public pages read 12 Dec 2026</span>
+      <span>Mangrove Grantmaking 50x, Track B (Evaluate)</span>
+    </div>
+  </section>
+
+  <!-- ============================ 2. CLAIM SHEET ============================ -->
+  <section id="panel-claim" role="tabpanel" aria-labelledby="tab-btn-claim" tabindex="0" hidden>
+    <div class="sechead">
+      <div class="eyebrow">Applicant view</div>
+      <h2>One page per claim, then it goes to a reviewer.</h2>
+      <p class="lead">The applicant writes the claim, the artifact and the stop rule in the form the reader will later check. <b>Filling a field is not a yes.</b> The sheet is submitted to the triage tab, where a reviewer answers the three questions and decides the track. Only then does an entry reach the ledger.</p>
+    </div>
+
+    <div class="cols">
+      <div class="panel">
+        <div class="panel-head">
+          <h3>Claim sheet</h3>
+          <span class="mini">Cap $50,000 per decision</span>
+        </div>
+        <div class="pad">
+          <div class="two">
+            <div class="field">
+              <label for="cs-applicant">Applicant <span class="labnote">the name the ledger looks up</span></label>
+              <input type="text" id="cs-applicant" placeholder="Person or organisation" autocomplete="off">
+            </div>
+            <div class="field">
+              <label for="cs-funder">Funder</label>
+              <select id="cs-funder">
+                <option>Manifund</option>
+                <option>Long-Term Future Fund</option>
+                <option>Coefficient Giving</option>
+                <option>Survival and Flourishing Fund</option>
+                <option>Other funder</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="two">
+            <div class="field">
+              <label for="cs-project">Project</label>
+              <input type="text" id="cs-project" placeholder="Short name" autocomplete="off">
+            </div>
+            <div class="field">
+              <label for="cs-type">Artifact type</label>
+              <select id="cs-type">
+                <option value="Dataset" selected>Dataset</option>
+                <option value="Code">Code</option>
+                <option value="Report">Report</option>
+                <option value="Evaluation">Evaluation</option>
+                <option value="Event">Event or training</option>
+                <option value="Deployment">Deployment</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="cs-amount">Amount requested <span class="labnote">USD</span></label>
+            <div class="money"><span>$</span><input type="number" id="cs-amount" min="0" max="50000" step="100" inputmode="numeric" placeholder="12000"></div>
+            <div class="helper" id="amount-help">One decision, not a round. Anything above $50,000 goes to a different process.</div>
+          </div>
+
+          <div class="field">
+            <label for="cs-claim">Claim <span class="labnote">one sentence that could turn out false</span></label>
+            <textarea id="cs-claim" rows="3" placeholder="By June 2027, 300 refusal-failure prompts will be usable by two labs outside this team without cleanup."></textarea>
+          </div>
+
+          <div class="field">
+            <label for="cs-artifact">Artifact at month 6 <span class="labnote">an address, or leave blank</span></label>
+            <textarea id="cs-artifact" rows="2" placeholder="Public repo, 300 labelled rows, licence, one-page label guide."></textarea>
+          </div>
+
+          <div class="field">
+            <label for="cs-stop">Stop rule <span class="labnote">trigger and what gets logged, or leave blank</span></label>
+            <textarea id="cs-stop" rows="2" placeholder="Stop if fewer than 150 rows pass the back-check by month 4. Log what was tried and what was kept."></textarea>
+          </div>
+
+          <div class="field">
+            <label for="cs-struct">Payment request <span class="labnote">a request; the reviewer decides</span></label>
+            <select id="cs-struct">
+              <option value="standard" selected>Standard · 30% up front / 70% on the check</option>
+              <option value="small">Small org · 60% up front / 40% on the check</option>
+              <option value="draw">Monthly draw · six payments of 12.5% / 25% on the check</option>
+            </select>
+            <div class="helper" id="struct-help"></div>
+          </div>
+
+          <div class="field" id="cashflow-field" hidden>
+            <label for="cs-cashflow">Cash-flow note <span class="labnote">read by the reviewer</span></label>
+            <textarea id="cs-cashflow" rows="2" placeholder="Two staff, four months of runway, no other grant this year. Link to accounts if they exist."></textarea>
+            <div class="helper">This page cannot judge a note. The reviewer accepts it or the schedule stays at 30/70.</div>
+          </div>
+
+          <div class="field">
+            <label for="cs-vis">Public record</label>
+            <select id="cs-vis">
+              <option value="public" selected>Named in the public ledger</option>
+              <option value="embargo">12 month embargo: anonymised until the date passes</option>
+            </select>
+          </div>
+
+          <div class="actions">
+            <button class="btn" id="cs-register" disabled>Submit for triage</button>
+            <button class="btn ghost" id="cs-example" type="button">Fill with an example</button>
+            <span class="hint" id="cs-hint"></span>
+          </div>
+        </div>
+        <div class="panel-note">A simulation. Nothing leaves this page. The long-horizon track is assigned by the reviewer's answers and cannot be requested here.</div>
+      </div>
+
+      <div>
+        <div class="panel" style="margin-bottom:14px">
+          <div class="panel-head">
+            <h3>What the reviewer has to go on</h3>
+            <span class="mini">A preview, not a decision</span>
+          </div>
+          <div class="pad" id="cs-preview"></div>
+        </div>
+
+        <div class="panel" style="margin-bottom:14px">
+          <div class="panel-head">
+            <h3>The three checks at month 6</h3>
+            <span class="mini" id="cl-meta"></span>
+          </div>
+          <div class="pad">
+            <ol class="checklist" id="checklist"></ol>
+          </div>
+          <div class="panel-note" id="cl-cost"></div>
+        </div>
+
+        <div class="panel sched" style="margin-bottom:14px">
+          <div class="panel-head">
+            <h3>Requested schedule</h3>
+            <span class="mini" id="sched-meta"></span>
+          </div>
+          <div class="pad">
+            <div class="tbar" aria-hidden="true"><i class="up" id="tbar-up" style="width:30%"></i><i class="on" id="tbar-on" style="width:70%"></i></div>
+            <div class="trow"><span><span id="tranche-up-label">on registration</span> <b id="tranche-up">$0</b></span><span>held for the check <b id="tranche-on">$0</b></span></div>
+            <p class="helper" id="sched-rule"></p>
+          </div>
+        </div>
+
+        <div id="entry-slot"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================ 3. PILOT ============================ -->
+  <section id="panel-pilot" role="tabpanel" aria-labelledby="tab-btn-pilot" tabindex="0" hidden>
+    <div class="sechead">
+      <div class="eyebrow">Reader view · five scored public grants</div>
+      <h2>Five public grants, three questions, and what a check would cost.</h2>
+      <p class="lead">Five public grants, read on 12 Dec 2026, each against the same three questions. The numbers in the four tiles use <b>only those five</b>. One pending grant and one unfunded proposal sit further down, outside every count. The invented rows have their own section and are in no count at all.</p>
+    </div>
+
+    <div id="blind-pilot"></div>
+
+    <div id="pilot-rest">
+      <div class="honest-band">
+        <span class="pill">What these numbers are</span>
+        <div><b>One reader, two columns. No outside reader has run.</b> Pass A and pass B are both the author's readings of the same public pages. They are not independent: when a review of the previous version questioned the external-use answer on PUB-04, both columns were changed from yes to no together. Agreement between them says one person can apply the wording the same way twice. It is not corrected for chance, and on the question-answered item pass A says yes to everything, so kappa there is zero.</div>
+      </div>
+
+      <div class="settings">
+        <div class="grow">Binary answers, no 1 to 5 scales. A disagreement stays a disagreement. Cost is an estimate by artifact type. Nobody has been paid and nobody has been timed.</div>
+        <label class="rate" for="rate-input">Reader rate $<input type="number" id="rate-input" value="90" min="0" step="5" inputmode="numeric"> / hour</label>
+        <button class="btn ghost small" id="reset-pilot" type="button">Reset coding and demo entries</button>
+      </div>
+
+      <div class="statbar" id="pilot-stats"></div>
+      <div class="finding" id="pilot-finding"></div>
+
+      <div class="panel guardrails" style="margin-bottom:18px">
+        <div class="panel-head">
+          <h3>Portfolio guardrails</h3>
+          <label class="rate" for="round-budget">Round $<input type="number" id="round-budget" value="500000" min="0" step="10000" inputmode="numeric"></label>
+        </div>
+        <div class="pad">
+          <p class="helper" style="margin-top:0;margin-bottom:14px">The six-month check applies to 70% of a round. The other 30% is kept away from it on purpose, so a portfolio is not reduced to what a six-month check can see. The 10% comparison arm is a budget line. It has no randomisation unit and no declared outcome, so it is not a trial.</p>
+          <div class="buckets" id="buckets"></div>
+          <label class="cmp"><input type="checkbox" id="g-compare"> Compare with a round that funds only what a six-month check can see</label>
+          <div class="cmp-line" id="cmp-line" hidden></div>
+        </div>
+        <div class="panel-note">The ring-fence is a floor on the round. A stop never releases held money.</div>
+      </div>
+
+      <div id="grantlist"></div>
+
+      <div class="subhead">
+        <h3>Invented edge cases, in no count</h3>
+        <span class="mini">Invented funders, applicants and amounts. They show a clean pass, a stop with a log and a silent stop, which the public sample does not contain.</span>
+      </div>
+      <div id="illlist"></div>
+
+      <div class="subhead">
+        <h3>Not scored</h3>
+        <span class="mini">One grant is still pending. One proposal closed without funding. Neither is a check result.</span>
+      </div>
+      <div id="unscored"></div>
+
+      <p class="calib-note">Public rows come from Manifund project pages read on 12 Dec 2026 and open from the links. Amounts are USD. The estimate uses one rate for both readers and leaves out recruiting, training, disputes, pool operations, escrow and legal review. A real budget is higher. Edits to the two columns are logged in this browser and clear on reset: the log shows that an edit leaves a trace here, not that it could not be removed.</p>
+    </div>
+  </section>
+
+  <!-- ============================ 4. LEDGER ============================ -->
+  <section id="panel-ledger" role="tabpanel" aria-labelledby="tab-btn-ledger" tabindex="0" hidden>
+    <div class="sechead">
+      <div class="eyebrow">Public view</div>
+      <h2>Publish the outcomes, the stops included.</h2>
+      <p class="lead">The ledger records what was funded, whether the artifact exists and whether the claim held. Delivery and claim are separate: a project can ship and still be refuted. The applicant's row is what the next triage looks up.</p>
+    </div>
+
+    <div class="owner">
+      <h3>Owner and rules: a design, not an institution</h3>
+      <p>The design gives the ledger to a Grant Verification Pool with three of five seats for outside evaluators. That body does not exist, and no funder has agreed to these rules. Funders and grantees would read and comment; nobody edits an outcome; a correction is appended with a date and a reason.</p>
+      <ul>
+        <li><b>Who pays</b>A 2% set-aside on each round. At the current estimate that pays for one check per <span id="own-break"></span> awarded, so a smaller grant costs more to check than it sets aside. A flat fee, or one check across a batch of small grants, would be needed. Neither is built here.</li>
+        <li><b>What a stop returns</b>Only money that was paid out and not yet spent. Held money never left the funder. Spend is self-reported in the stop-log, and nothing here can enforce a refund.</li>
+        <li><b>Log or silence</b>A stop-log inside 30 days of the stop keeps the next application on normal terms. No log, or a late one, leaves a silent-stop flag for 12 months. Unanswered, it holds the next application. Answered, that application queues after first-time applicants at 30% up front.</li>
+        <li><b>One answer</b>A flagged applicant can file one answer within 14 days. It sits beside the flag. Neither is removed.</li>
+        <li><b>What stays private</b>A 12 month embargo hides name, funder, exact amount, dates and claim from the public row, the public detail and the export. The export is always the public, masked file: the funder-view switch changes the screen only. Another funder running triage would need the name, so who gets funder view is an open question this page does not solve.</li>
+      </ul>
+    </div>
+
+    <div class="lstats" id="ledger-stats"></div>
+
+    <div class="filters" id="ledger-filters">
+      <div class="fgroup" id="lf-type">
+        <span class="flabel">Type</span>
+        <button class="chip on" data-kind="type" data-v="all">All</button>
+        <button class="chip" data-kind="type" data-v="Code">Code</button>
+        <button class="chip" data-kind="type" data-v="Dataset">Dataset</button>
+        <button class="chip" data-kind="type" data-v="Report">Report</button>
+        <button class="chip" data-kind="type" data-v="Evaluation">Evaluation</button>
+        <button class="chip" data-kind="type" data-v="Event">Event</button>
+        <button class="chip" data-kind="type" data-v="Deployment">Deployment</button>
+      </div>
+      <div class="fgroup" id="lf-status">
+        <span class="flabel">Outcome</span>
+        <button class="chip on" data-kind="status" data-v="all">All</button>
+        <button class="chip" data-kind="status" data-v="verified">Verified</button>
+        <button class="chip" data-kind="status" data-v="partial">Partial</button>
+        <button class="chip" data-kind="status" data-v="refuted">Claim refuted</button>
+        <button class="chip" data-kind="status" data-v="stopped">Stopped</button>
+        <button class="chip" data-kind="status" data-v="pending">Pending</button>
+        <button class="chip" data-kind="status" data-v="closed">Not funded</button>
+      </div>
+    </div>
+
+    <div class="filters" style="margin-top:-4px">
+      <div class="fgroup">
+        <span class="flabel">Funder</span>
+        <select id="lf-funder" aria-label="Filter by funder"></select>
+      </div>
+      <label class="fview"><input type="checkbox" id="lf-fview"> Funder view, shows embargoed entries in full</label>
+      <button class="btn ghost small" id="export-csv" type="button" title="Public export. An embargoed row is masked in this file even when Funder view is on.">Export public CSV</button>
+      <span class="lcount" id="ledger-count"></span>
+    </div>
+    <p class="helper" id="fview-note" style="margin:-4px 0 10px;font-size:11.5px"></p>
+
+    <div class="lwrap">
+      <div class="lhead">
+        <div>Entry</div><div>Funder</div><div>Type</div><div>Project</div><div class="num">Award</div><div>Outcome</div><div class="num">Est. check</div><div>Read</div><div></div>
+      </div>
+      <div id="ledger-body"></div>
+    </div>
+
+    <div class="calib">
+      <div class="calib-head">
+        <h3>The donors' own signal against the outcome</h3>
+        <span class="mini">Funding ratio at close, a number every public page carries. Five scored grants only.</span>
+      </div>
+      <div class="calrow" style="border-top:1px solid var(--line);padding-top:8px;color:var(--muted);font-size:10px;letter-spacing:.09em;text-transform:uppercase">
+        <div>Cohort</div><div>Funding ratio at close, then share whose claim held</div><div style="text-align:right">Held</div><div style="text-align:right">Est. check</div>
+      </div>
+      <div id="calibration"></div>
+      <p class="calib-note">Five grants are too few for a correlation. The two cohorts are the only cut the sample supports. The triage tab sets this beside its own tracks, and the triage does not come out ahead.</p>
+    </div>
+
+    <div class="foot">
+      <span>Cheap to Be Wrong · prototype · public pages read 12 Dec 2026</span>
+      <span>Mangrove Grantmaking 50x, Track B (Evaluate)</span>
+    </div>
+  </section>
+
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var ST_LABEL = {verified:"Verified", partial:"Partial", refuted:"Claim refuted", stopped:"Stopped", pending:"Pending", closed:"Not funded"};
+  var CHECKS = ["art","use","unc"];
+  var CHECK = {
+    art:{label:"Artifact exists", hint:"At the listed address, unedited."},
+    use:{label:"External use", hint:"An organisation outside the applicant's team used it."},
+    unc:{label:"Question answered", hint:"The stated question now has an answer, yes or no."}
+  };
+  var PRES = ["claim","art","stop"];
+  var PRE = {
+    claim:{label:"Falsifiable claim", hint:"A sentence a stranger could mark true or false."},
+    art:{label:"Six-month artifact", hint:"An address, not a promise."},
+    stop:{label:"Stop rule", hint:"A trigger written in advance, and what gets logged."}
+  };
+  var HOURS = {Dataset:2, Code:2.5, Report:3, Evaluation:3.5, Event:3.5, Deployment:3.5};
+  var MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  var TRACK_LABEL = {std:"Standard track", long:"Long-horizon 50/50", hold:"Revise and hold", wait:"Awaiting three answers"};
+  var TRACK_SHORT = {std:"Standard", long:"Long-horizon", hold:"Held"};
+  var STRUCT = {
+    standard:{short:"Standard 30/70", first:30, held:70, window:6, firstLabel:"on registration",
+      rule:"30% on registration. The last 70% is released when the three checks pass."},
+    small:{short:"Small org 60/40", first:60, held:40, window:6, firstLabel:"on registration",
+      rule:"60% on registration, if the reviewer accepts the cash-flow note or the applicant has a verified row. The last 40% waits for the three checks."},
+    draw:{short:"Monthly draw 75/25", first:12.5, held:25, window:6, firstLabel:"first of six monthly payments",
+      rule:"Six monthly payments of 12.5%, 75% in all, if the reviewer accepts the request. The last 25% waits for the three checks. A stop ends the draw, and the stop-log settles against the payments already made, not the first one."},
+    long:{short:"Long-horizon 50/50", first:50, held:50, window:18, firstLabel:"on registration",
+      rule:"Assigned by triage. Half on registration, half after the month 18 reading. No binary check."}
+  };
+
+  function pub(o){ o.kind = "public"; return o; }
+  function ill(o){ o.kind = "illustrative"; return o; }
+
+  /* Amounts, dates and quotes below were read from the linked pages on 12 Dec 2026. Payment days are as the author recorded them. */
+  var SEED = [
+    pub({
+      id:"PUB-01", funder:"Manifund", grantee:"ASET (Arcadia Impact), Justin Olive", type:"Code",
+      award:50000, goal:50000, postedOn:"2025-09-29", awardedOn:"2025-10-29", checkedOn:"2026-12-12",
+      title:"Inspect Evals: three months of bridge funding",
+      claim:"$50,000 keeps Inspect Evals staffed near 3 FTE through November 2025, so pull requests and bugs keep meeting the stated response times.",
+      artifact:"github.com/UKGovernmentBEIS/inspect_evals, 90+ evaluations.",
+      artifactUrl:"https://github.com/UKGovernmentBEIS/inspect_evals",
+      sourceUrl:"https://manifund.org/projects/inspect-evals",
+      checks:{a:{art:1,use:1,unc:1}, b:{art:1,use:1,unc:1}},
+      claimSupported:true,
+      pre:{claim:1, art:1, stop:0,
+        why:"The claim is a service level a stranger can read off the repository. Address given. The proposal names what happens without the money but sets no trigger for stopping."},
+      ev:{ratio:1, ratioNote:"$50,000 of $50,000, six donors, one payment day",
+        endorse:"Yes: five UK AISI staff statements and three contributor statements inside the proposal",
+        hist:"No prior row in this ledger. The repository predates the grant (launched Nov 2024), so the check measures maintenance, not what $50,000 created."},
+      note:"The repository is public and active: 780 stars, 513 forks, last push 11 Dec 2026. One UK AISI statement says CAISI based its Cybench implementation on the public fork. The funding page has no closing report. What was read: the repository is still active a year after the bridge. What was not read: staffing and response times, which no public page reports. The outside-use statements sit inside the proposal, so they predate the grant."
+    }),
+
+    pub({
+      id:"PUB-02", funder:"Manifund", grantee:"Alexander (Sandy) Fraser", type:"Code",
+      award:76621, goal:76621, postedOn:"2026-07-01", awardedOn:"2026-07-13", checkedOn:"2026-12-12",
+      title:"Sparse Concept Anchoring: does the method transfer to transformers?",
+      claim:"Training-time anchoring transfers from autoencoders to a small transformer: the concept lands where it is put, and removal has side effects bounded before the intervention.",
+      artifact:"z0u.github.io/sca2 per-experiment pages, github.com/z0u/sca2, Hugging Face dataset.",
+      artifactUrl:"https://z0u.github.io/sca2/",
+      sourceUrl:"https://manifund.org/projects/concept-control-in-transformers-with-sparse-concept-anchoring",
+      checks:{a:{art:1,use:0,unc:1}, b:{art:1,use:0,unc:1}},
+      claimSupported:true,
+      pre:{claim:1, art:1, stop:0,
+        why:"Four deliverables with week estimates and a stated answer for each. The minimum-funding tier defers one deliverable; that is a scope cut, not a stop rule."},
+      ev:{ratio:1, ratioNote:"$76,621 of $76,621, one donor, minimum $49,018",
+        endorse:"Yes: Jesse Hoogland (CEO, Timaeus) recommended an earlier fundraiser for the same work; M1 fielded at an ICLR workshop",
+        hist:"No prior row in this ledger. Prior public raise: none in the last 12 months; M1 was self-funded."},
+      note:"The 8 Dec 2026 update answers the question yes: SCA localises a concept in a small transformer's residual stream and removal works about as well as post-hoc linear erasers. 1 star, 0 forks, no outside user found. The claim held on its own terms; the row is partial only because external use is absent five months in, which is a threshold, not a verdict on the science."
+    }),
+
+    pub({
+      id:"PUB-03", funder:"Manifund", grantee:"Jack Maiorino", type:"Report",
+      award:10000, goal:10000, postedOn:"2026-07-02", awardedOn:null, signedOn:"2026-07-04", checkedOn:"2026-12-12",
+      title:"Testing failure modes of debate-style AI control schemes",
+      claim:"A small verification budget can make a debate judge worse, and the effect survives stronger models.",
+      artifact:"Protocols and phase reports in github.com/jackmaiorino/selvarath-debate.",
+      artifactUrl:"https://github.com/jackmaiorino/selvarath-debate",
+      sourceUrl:"https://manifund.org/projects/testing-failure-modes-of-debate-style-ai-control-schemes-tewkbpvy1s",
+      checks:{a:{art:1,use:0,unc:1}, b:{art:1,use:0,unc:0}},
+      claimSupported:"partial",
+      pre:{claim:1, art:1, stop:0,
+        why:"A directional claim with a repository address. The proposal names its likely failure, a simple negative result, and sets no trigger for stopping. Pre-registration and the canary appear only in later updates, which a triage before the grant could not have read."},
+      ev:{ratio:1, ratioNote:"$10,000 of $10,000, one donor",
+        endorse:"No statement from a third party inside the proposal",
+        hist:"No prior row in this ledger. Prior public raise: $0 in the last 12 months."},
+      note:"Final update: one oracle query raised judge error by 0.77 points (95% CI 0.43 to 1.10) over 1,070 questions and seven judges, down from about 7 points in the pilot; six of seven judges erred more. On 21 Aug 2026 the applicant withdrew the phrases 'fully pre-registered mirrored result' and 'all eligibility gates passed' after a harness defect. Main run cost $3,246 against a $3,634 cap; $8,800 of the $10,000 was withdrawn; the write-up is not finished. The 4 Jul 2026 date on the page is when the agreement was signed, not a payment date; no payment date is shown, so this row gives none."
+    }),
+
+    pub({
+      id:"PUB-04", funder:"Manifund", grantee:"Jai Dhyani", type:"Code",
+      award:170470, goal:500000, postedOn:"2025-03-04", awardedOn:"2025-10-14", checkedOn:"2026-12-12",
+      title:"Luthien Proxy: AI control for real deployments",
+      claim:"An API-level control proxy finds real-world failures that lab settings miss, and the benefit justifies its cost.",
+      artifact:"github.com/LuthienResearch/luthien-proxy (Apache-2.0), luthien.cc.",
+      artifactUrl:"https://github.com/LuthienResearch/luthien-proxy",
+      sourceUrl:"https://manifund.org/projects/luthien",
+      checks:{a:{art:1,use:0,unc:1}, b:{art:1,use:0,unc:1}},
+      claimSupported:false, postMortem:true,
+      pre:{claim:1, art:1, stop:0,
+        why:"The proposal lists two ways it could fail, which makes the claim falsifiable, and it gives an address. It sets no trigger for stopping. Two of three, and this is the row the triage misses."},
+      ev:{ratio:0.34, ratioNote:"$170,470 of a $500,000 goal, closing at 34%",
+        endorse:"No new third-party statement in this round. Prior funders named in the proposal: a $150,000 seed grant and a $30,000 speculative grant.",
+        hist:"No prior row in this ledger. The founder reports a $150k seed grant and a $30k speculative grant before this round."},
+      note:"The proxy shipped, then the founder published a post-mortem and handed it to Luthien PBC. His conclusion: 'there just aren't very many good use cases for API-level interventions', and in-harness tooling plus lab-side classifiers covered most of what the proxy targeted. Spend is itemised ($142,847 salaries and contractors, $11,567 workspace, $5,673 software and infra). Delivery: yes. Claim: no. 34 stars, 12 forks, last push 11 Dec 2026. The page shows no named outside organisation using the proxy and no balance returned to donors."
+    }),
+
+    pub({
+      id:"PUB-05", funder:"Manifund", grantee:"Francesca Gomez, Wiser Human", type:"Report",
+      award:10030, goal:65000, postedOn:"2025-02-27", awardedOn:"2025-04-24", checkedOn:"2026-12-12",
+      title:"A technical framework for human control of agentic systems",
+      claim:"A repeatable threat-model and control-gap method that other labs run on their own agent use cases, delivered as a method plus a tool.",
+      artifact:"Paper and code: arXiv 2510.05192 and github.com/wiser-human-experimental.",
+      artifactUrl:"https://arxiv.org/abs/2510.05192",
+      sourceUrl:"https://manifund.org/projects/develop-technical-framework-for-human-control-mechanisms-for-agentic-ai-systems",
+      checks:{a:{art:1,use:0,unc:1}, b:{art:1,use:0,unc:0}},
+      claimSupported:"partial",
+      pre:{claim:0, art:0, stop:0,
+        why:"The deliverables are a methodology and a 'mechanism', with no address and no single output a stranger can mark. No stop rule."},
+      ev:{ratio:0.15, ratioNote:"$10,030 of a $65,000 goal, closing at 15%",
+        endorse:"Affiliation only: Catalyze incubator at LISA. No third-party statement inside the proposal.",
+        hist:"No prior row in this ledger. Prior public raise: $5,000 from a private donor."},
+      note:"The final report delivers a paper on escalation channels as environmental controls (arXiv 2510.05192), plus code. The Manifund final report gives 10 models and 66,600 trials; the arXiv abstract gives 10 frontier LLMs and 24,000 samples. The threat-modelling tool the proposal described is not what shipped, so the claim came in narrower than promised. Two donations, $10,030."
+    }),
+
+    pub({
+      id:"PUB-06", funder:"Manifund", grantee:"Cedric Potvliege, Sébastien Luyasu", type:"Evaluation",
+      award:80000, goal:80000, postedOn:"2026-07-12", awardedOn:"2026-07-17", checkedOn:null,
+      title:"Shutdown evaluations for AI agents",
+      claim:"A causal picture of why agents resist shutdown, with the capability tax of each fix measured, shared with labs and evaluators.",
+      artifact:"Not named. The proposal says infrastructure, methodology and findings will be documented and made available.",
+      artifactUrl:"", sourceUrl:"https://manifund.org/projects/shutdown-evaluations-for-ai-agents",
+      checks:null, status:"pending",
+      pre:{claim:1, art:0, stop:0,
+        why:"The claim is measurable but exploratory. No address, no single deliverable a stranger can open, no stop rule."},
+      ev:{ratio:1, ratioNote:"$80,000 of $80,000, one donor five days after posting",
+        endorse:"No third-party statement. The proposal notes it was 'drafted with AI assistance'.",
+        hist:"No prior row in this ledger. Prior public raise: none."},
+      note:"Funded in full on 17 Jul 2026, five days after the proposal was posted. No comment, artifact or spend report on the page as of 12 Dec 2026, five months later. Not scored."
+    }),
+
+    pub({
+      id:"PUB-07", funder:"Manifund", grantee:"Miles Tidmarsh, CaML", type:"Dataset",
+      award:0, goal:5000, postedOn:"2026-02-20", awardedOn:null, checkedOn:"2026-12-12",
+      title:"Compassion Bench: keeping a welfare leaderboard current",
+      claim:"$5,000 keeps the leaderboard updating within days of each frontier-model release, for twelve months.",
+      artifact:"compassionbench.com, and AHB 2 inside the Inspect repository.",
+      artifactUrl:"https://ukgovernmentbeis.github.io/inspect_evals/evals/safeguards/ahb/",
+      sourceUrl:"https://manifund.org/projects/compassion-bench",
+      checks:null, status:"closed",
+      pre:{claim:1, art:1, stop:0,
+        why:"A dated commitment about a live leaderboard, with an address. No stop rule. The triage would have funded this one."},
+      ev:{ratio:0, ratioNote:"$0 of a $5,000 goal: closed without reaching the minimum",
+        endorse:"Yes: a commenter recommended the project; it did not produce a grant",
+        hist:"No prior row in this ledger. Prior public raise: $110,000 from SFF, BlueDot Impact, Ryan Kidd, Longview Philanthropy and private donors."},
+      note:"The proposal closed at $0 and no grant was made. It reports AHB 2 at 8,000+ monthly downloads and adoption by safety organisations (self-reported by the applicant; not independently checked here). The work continued without the money. Not scored."
+    }),
+
+    ill({
+      id:"ILL-01", funder:"Larch Fund", grantee:"Invented: R. Osei", type:"Dataset",
+      award:18000, goal:18000, postedOn:"2026-06-18", awardedOn:"2026-06-18", checkedOn:"2026-11-19",
+      title:"Refusal drift prompt set",
+      claim:"A public set of 400 prompts shows whether refusal behaviour drifts after fine-tuning.",
+      artifact:"Dataset and short report, public repository, 400 labelled prompts. Invented for this prototype.",
+      artifactUrl:"", sourceUrl:"", checks:{a:{art:1,use:1,unc:1}, b:{art:1,use:1,unc:1}},
+      claimSupported:true,
+      pre:{claim:1,art:1,stop:0,why:"Illustrative."},
+      ev:{ratio:1, ratioNote:"Illustrative", endorse:"Illustrative", hist:"Illustrative record: one clean pass."},
+      note:"Invented row. A clean pass, and the only kind of row here that would carry a pre-award confidence if one were published."
+    }),
+
+    ill({
+      id:"ILL-02", funder:"Larch Fund", grantee:"Invented: T. Nakamura", type:"Code",
+      award:41000, goal:41000, postedOn:"2026-05-02", awardedOn:"2026-05-02", checkedOn:"2026-10-02",
+      title:"Interpretability dashboard for small labs",
+      claim:"A dashboard lets a five-person lab inspect attention heads without an ML engineer.",
+      artifact:"Working dashboard, install notes, one recorded session. Invented for this prototype.",
+      artifactUrl:"", sourceUrl:"", checks:{a:{art:0,use:0,unc:0}, b:{art:0,use:0,unc:0}},
+      claimSupported:false, stopLog:true,
+      pre:{claim:1,art:1,stop:0,why:"Illustrative."},
+      ev:{ratio:1, ratioNote:"Illustrative", endorse:"Illustrative", hist:"Illustrative record: honest stop, log filed."},
+      note:"Invented row. Stopped at week 11 and filed a stop-log: trigger, spend, three notebooks kept, what the next team should not retry. Under these rules the unspent part of what was paid out would go back to the funder."
+    }),
+
+    ill({
+      id:"ILL-03", funder:"Nine Elms Trust", grantee:"Invented: V. Achterberg", type:"Dataset",
+      award:22000, goal:22000, postedOn:"2026-04-12", awardedOn:"2026-04-12", checkedOn:"2026-11-02",
+      title:"Deployed agent incident database",
+      claim:"An incident database collects 50 reports from deployed agent teams in six months.",
+      artifact:"Public database with 50 incidents and a submission form. Invented for this prototype.",
+      artifactUrl:"", sourceUrl:"", checks:{a:{art:0,use:0,unc:0}, b:{art:0,use:0,unc:0}},
+      claimSupported:false, stopFlag:true,
+      pre:{claim:1,art:1,stop:0,why:"Illustrative."},
+      ev:{ratio:1, ratioNote:"Illustrative", endorse:"Illustrative", hist:"Illustrative record: silent stop."},
+      note:"Invented row. No database at the address and the applicant did not answer two requests. No stop-log, so the entry carries a silent stop flag."
+    })
+  ];
+
+
+  /* Live queue candidates: invented applicants, used only on the triage screen. */
+  var CANDIDATES = [
+    {name:"V. Achterberg (second application)", applicant:"V. Achterberg", score:88, ask:24000, type:"Dataset",
+     claim:"An incident database collecting 40 reports from deployed agent teams.", pre:{claim:1, art:1, stop:0}},
+    {name:"K. Brandt (first application)", applicant:"K. Brandt", score:81, ask:20000, type:"Code",
+     claim:"A test harness that reproduces three published jailbreak results on two open models.", pre:{claim:1, art:1, stop:1}},
+    {name:"R. Osei (third application)", applicant:"R. Osei", score:74, ask:18000, type:"Dataset",
+     claim:"A 200-prompt set that holds refusal rates steady across three fine-tuning runs.", pre:{claim:1, art:1, stop:0}},
+    {name:"L. Mbeki (first application)", applicant:"L. Mbeki", score:66, ask:34000, type:"Report",
+     claim:"A written account of how two labs changed their deployment review after the first year of agent incidents.", pre:{claim:1, art:0, stop:1}}
+  ];
+  var NEW_REC = {type:"new", text:"No prior row in this ledger."};
+
+  var state = {
+    grants: clone(SEED), rate: 90, budget: 500000,
+    apps: [], entries: [], answers: {}, blind: {triage:null, pilot:null},
+    queue: CANDIDATES.map(function(c){ return clone(c.pre); }),
+    filter: {type:"all", status:"all", funder:"all"}, open: {}, openLog: {}, funderView: false
+  };
+  var session = null;
+  var KEY = "cheapToBeWrong.v5";
+
+  function clone(o){ return JSON.parse(JSON.stringify(o)); }
+  function $(s, r){ return (r||document).querySelector(s); }
+  function $$(s, r){ return Array.prototype.slice.call((r||document).querySelectorAll(s)); }
+  function esc(s){
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
+      return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+    });
+  }
+  function money(n){ return "$" + Math.round(n).toLocaleString("en-US"); }
+  function pct(x){ return Math.round(x * 10) / 10 + "%"; }
+  function pct0(x){ return Math.round(x) + "%"; }
+  function fmtDate(iso){
+    if(!iso) return "";
+    var p = String(iso).slice(0,10).split("-");
+    if(p.length !== 3) return iso;
+    return parseInt(p[2],10) + " " + MONTHS[parseInt(p[1],10)-1] + " " + p[0];
+  }
+  function payLine(g){
+    if(g.awardedOn) return "paid " + fmtDate(g.awardedOn);
+    if(g.signedOn) return "agreement signed " + fmtDate(g.signedOn) + ", no payment date shown";
+    return "never paid";
+  }
+  function dateLine(r, cap){
+    var s = (cap ? "Posted " : "posted ") + fmtDate(r.postedOn);
+    if(r.awardedOn) return s + " · paid " + fmtDate(r.awardedOn);
+    if(r.signedOn) return s + " · agreement signed " + fmtDate(r.signedOn) + ", no payment date shown";
+    return s;
+  }
+  function quarter(iso){
+    if(!iso) return "";
+    var p = String(iso).slice(0,10).split("-");
+    if(p.length !== 3) return "";
+    return "Q" + Math.ceil(parseInt(p[1],10)/3) + " " + p[0];
+  }
+  function addMonths(d, n){ var x = new Date(d.getTime()); x.setMonth(x.getMonth()+n); return x; }
+  function localISO(d){
+    return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
+  }
+  function fmtStamp(d){
+    return d.getDate() + " " + MONTHS[d.getMonth()] + " " + d.getFullYear() + ", " +
+      String(d.getHours()).padStart(2,"0") + ":" + String(d.getMinutes()).padStart(2,"0");
+  }
+  function median(arr){
+    if(!arr.length) return 0;
+    var s = arr.slice().sort(function(a,b){ return a-b; });
+    var m = Math.floor(s.length/2);
+    return s.length % 2 ? s[m] : (s[m-1]+s[m])/2;
+  }
+  function hoursFor(type){ return HOURS[type] || 3; }
+  function costFor(type){ return hoursFor(type) * state.rate * 2; }
+  function band(n){
+    if(n < 10000) return "under $10k";
+    if(n < 25000) return "$10k to $25k";
+    if(n < 50000) return "$25k to $50k";
+    return "$50k and up";
+  }
+
+
+  function todayISO(){ return localISO(new Date()); }
+  function daysBetween(a, b){ return Math.round((Date.parse(b) - Date.parse(a)) / 86400000); }
+  function addDaysISO(iso, n){ return new Date(Date.parse(iso) + n * 86400000).toISOString().slice(0,10); }
+  function mins(ms){ return Math.round(ms / 6000) / 10; }
+  function byId(list, id){ return list.filter(function(x){ return x.id === id; })[0]; }
+  function dt(k, v){ return '<dt>' + k + '</dt><dd>' + v + '</dd>'; }
+  function sum(arr){ return arr.reduce(function(a,b){ return a + b; }, 0); }
+
+  /* ---------- status ---------- */
+  function statusOf(g){
+    if(g.stopLog || g.stopFlag) return "stopped";
+    if(g.status === "pending" || g.status === "closed") return g.status;
+    if(!g.checks) return "pending";
+    if(g.claimSupported === false) return "refuted";
+    var all = CHECKS.every(function(k){ return g.checks.a[k] === 1 && g.checks.b[k] === 1; });
+    return (all && g.claimSupported === true) ? "verified" : "partial";
+  }
+  function splitCount(g){
+    if(!g.checks) return 0;
+    return CHECKS.filter(function(k){ return g.checks.a[k] !== g.checks.b[k]; }).length;
+  }
+  function pubRows(){ return state.grants.filter(function(g){ return g.kind === "public"; }); }
+  function pubScored(){ return state.grants.filter(function(g){ return g.kind === "public" && g.checks; }); }
+  function meanCost(){
+    var list = pubScored();
+    return list.length ? sum(list.map(function(g){ return costFor(g.type); })) / list.length : 0;
+  }
+
+  /* ---------- the applicant's record, and what it changes ---------- */
+  function who(s){
+    return String(s || "").toLowerCase().replace(/^(illustrative|invented):\s*/, "").split(",").map(function(x){ return x.replace(/\s+/g, " ").trim(); });
+  }
+  function recordFor(name){
+    var key = who(name)[0];
+    if(!key) return NEW_REC;
+    var rows = [];
+    state.grants.forEach(function(g){
+      if(who(g.grantee).indexOf(key) >= 0) rows.push({id:g.id, st:statusOf(g), log:!!g.stopLog, flag:!!g.stopFlag, flagISO:g.checkedOn});
+    });
+    state.entries.forEach(function(e){
+      if(who(e.applicant).indexOf(key) >= 0) rows.push({id:e.id, st:statusOf(e), log:!!e.stopLog, flag:!!e.stopFlag, flagISO:e.silentISO});
+    });
+    var today = todayISO();
+    var live = rows.filter(function(r){ return r.flag && r.flagISO && daysBetween(r.flagISO, today) <= 365; });
+    var open = live.filter(function(r){ return !state.answers[r.id]; })[0];
+    if(open) return {type:"silent", rowId:open.id, text:"Row " + open.id + ": silent stop, not answered."};
+    if(live[0]) return {type:"answered", rowId:live[0].id, text:"Row " + live[0].id + ": silent stop, answered " + state.answers[live[0].id].at + "."};
+    var v = rows.filter(function(r){ return r.st === "verified"; })[0];
+    if(v) return {type:"verified", rowId:v.id, text:"Row " + v.id + ": verified. The claim held and all three checks passed."};
+    var h = rows.filter(function(r){ return r.st === "stopped" && r.log; })[0];
+    if(h) return {type:"honest", rowId:h.id, text:"Row " + h.id + ": stopped, with a stop-log inside 30 days."};
+    var o = rows.filter(function(r){ return r.st === "partial" || r.st === "refuted"; })[0];
+    if(o) return {type:"mixed", rowId:o.id, text:"Row " + o.id + ": " + ST_LABEL[o.st].toLowerCase() + "."};
+    return NEW_REC;
+  }
+  function trackFor(pre, rec){
+    if(PRES.some(function(k){ return pre[k] !== 0 && pre[k] !== 1; }))
+      return {track:"wait", why:"The reviewer has not answered all three questions yet."};
+    if(rec.type === "silent")
+      return {track:"hold", why:"An unanswered silent stop is on record (" + rec.rowId + "). Held until it is answered, whatever the proposal says."};
+    if(!pre.claim)
+      return {track:"hold", why:"No claim a stranger could mark true or false, so no later check could settle anything."};
+    if(pre.art)
+      return {track:"std", why: pre.stop ? "Claim, artifact and stop rule are all there."
+        : "Claim and artifact are there. The missing stop rule goes back as a revise note, and nothing is withheld."};
+    if(pre.stop)
+      return {track:"long", why:"A checkable claim and a stop rule, but nothing to open at month six. Read at month 18, no binary check."};
+    return {track:"hold", why:"A claim with no artifact and no stop rule: nothing to open, and no agreed way to end it."};
+  }
+  function termsFor(rec){
+    if(rec.type === "verified") return {rank:0, sixty:"auto", draw:true, text:"First in its track, and 60% up front without a cash-flow review."};
+    if(rec.type === "answered") return {rank:2, sixty:"no", draw:false, text:"Queues after first-time applicants, 30% up front only, for 12 months from the flag."};
+    if(rec.type === "silent") return {rank:3, sixty:"no", draw:false, text:"Held until the flag is answered."};
+    return {rank:1, sixty:"review", draw:true, text:"Normal terms."};
+  }
+  function crossTab(trackOf){
+    var out = {};
+    pubScored().forEach(function(g){
+      var t = trackOf(g), s = statusOf(g);
+      if(!out[t]) out[t] = {n:0, held:0, by:{}};
+      out[t].n++;
+      if(g.claimSupported === true) out[t].held++;
+      out[t].by[s] = (out[t].by[s] || 0) + 1;
+    });
+    return out;
+  }
+  function crossText(ct){
+    return ["std","long","hold"].filter(function(t){ return ct[t]; }).map(function(t){
+      return TRACK_SHORT[t] + ": " + ["verified","partial","refuted","stopped"].filter(function(s){ return ct[t].by[s]; })
+        .map(function(s){ return ct[t].by[s] + " " + ST_LABEL[s].toLowerCase(); }).join(", ");
+    }).join(". ") + ".";
+  }
+  function heldText(ct){
+    return ["std","long","hold"].filter(function(t){ return ct[t]; }).map(function(t){
+      return TRACK_SHORT[t].toLowerCase() + " " + ct[t].held + " of " + ct[t].n;
+    }).join(", ");
+  }
+
+  /* ---------- storage ---------- */
+  function save(){
+    try{
+      localStorage.setItem(KEY, JSON.stringify({v:5, grants:state.grants, apps:state.apps, entries:state.entries,
+        answers:state.answers, blind:state.blind, rate:state.rate, budget:state.budget}));
+    }catch(e){}
+  }
+  function load(){
+    try{
+      var raw = localStorage.getItem(KEY);
+      if(!raw) return;
+      var d = JSON.parse(raw);
+      if(!d || d.v !== 5) return;
+      if(Array.isArray(d.grants) && d.grants.length === SEED.length && d.grants[0].id === "PUB-01") state.grants = d.grants;
+      if(Array.isArray(d.apps)) state.apps = d.apps;
+      if(Array.isArray(d.entries)) state.entries = d.entries;
+      if(d.answers && typeof d.answers === "object") state.answers = d.answers;
+      if(d.blind && typeof d.blind === "object") state.blind = {triage:d.blind.triage || null, pilot:d.blind.pilot || null};
+      if(typeof d.rate === "number") state.rate = d.rate;
+      if(typeof d.budget === "number") state.budget = d.budget;
+    }catch(e){}
+  }
+
+  /* ---------- tabs ---------- */
+  var TABS = [
+    {btn:"#tab-btn-triage", panel:"#panel-triage", name:"triage"},
+    {btn:"#tab-btn-claim", panel:"#panel-claim", name:"claim"},
+    {btn:"#tab-btn-pilot", panel:"#panel-pilot", name:"pilot"},
+    {btn:"#tab-btn-ledger", panel:"#panel-ledger", name:"ledger"}
+  ];
+  function showTab(name){
+    TABS.forEach(function(t){
+      var on = t.name === name;
+      $(t.btn).setAttribute("aria-selected", on ? "true" : "false");
+      $(t.panel).hidden = !on;
+    });
+    renderAll();
+    window.scrollTo(0,0);
+  }
+  TABS.forEach(function(t, i){
+    $(t.btn).addEventListener("click", function(){ showTab(t.name); });
+    $(t.btn).addEventListener("keydown", function(e){
+      var next = null;
+      if(e.key === "ArrowRight") next = TABS[(i+1) % TABS.length];
+      if(e.key === "ArrowLeft") next = TABS[(i-1+TABS.length) % TABS.length];
+      if(next){ e.preventDefault(); showTab(next.name); $(next.btn).focus(); }
+    });
+  });
+
+  /* ---------- triage: back-test ---------- */
+  function authorTrack(g){ return trackFor(g.pre, NEW_REC).track; }
+  function chkDot(v){ return '<span class="chk"><span class="dot ' + (v ? "yes" : "no") + '"></span></span>'; }
+  function claimWord(g){
+    return g.claimSupported === false ? "claim refuted" : (g.claimSupported === "partial" ? "claim partly held" : (g.claimSupported === true ? "claim held" : "no check yet"));
+  }
+  function triageRow(g){
+    var tr = trackFor(g.pre, NEW_REC), st = statusOf(g);
+    var funded = g.status !== "closed";
+    return '<article class="bc" data-id="' + g.id + '">' +
+      '<div class="bc-top"><div class="bc-id">' + g.id + '</div>' +
+        '<div class="bc-main"><div class="bc-title">' + esc(g.title) + '</div>' +
+          '<div class="bc-meta">' + esc(g.grantee) + ' · posted ' + fmtDate(g.postedOn) +
+            ' · ' + payLine(g) + ' · ' + money(g.award) +
+            (g.goal && g.goal !== g.award ? ' of a ' + money(g.goal) + ' goal' : '') + '</div></div>' +
+        '<div class="bc-right"><span class="badge track ' + tr.track + '">' + TRACK_LABEL[tr.track] + '</span>' +
+          '<span class="badge ' + st + '">' + ST_LABEL[st] + '</span></div></div>' +
+      '<div class="bc-grid">' +
+        '<div class="bc-cell"><b>Author\'s three answers</b><div class="v">' + chkDot(g.pre.claim) + 'claim ' + chkDot(g.pre.art) + 'artifact ' + chkDot(g.pre.stop) + 'stop</div></div>' +
+        '<div class="bc-cell"><b>Funding ratio at close</b><div class="v">' + pct0(g.ev.ratio * 100) + '</div>' + esc(g.ev.ratioNote) + '</div>' +
+        '<div class="bc-cell"><b>Donors\' decision</b><div class="v">' + (funded ? "Funded" : "Not funded") + '</div>' + (funded ? money(g.award) : "closed at $0 of " + money(g.goal)) + '</div>' +
+        '<div class="bc-cell"><b>Outcome, read later</b><div class="v">' + ST_LABEL[st] + '</div>' + claimWord(g) + '</div>' +
+      '</div>' +
+      '<div class="bc-why"><b>Why these answers.</b> ' + esc(g.pre.why) + ' <b>Track.</b> ' + esc(tr.why) + '</div>' +
+    '</article>';
+  }
+  function renderTriage(){
+    var list = pubRows(), n = list.length, scored = pubScored();
+    $("#triage-list").innerHTML = list.map(triageRow).join("");
+    var funded = list.filter(function(g){ return g.status !== "closed"; }).length;
+    var count = {std:0, long:0, hold:0};
+    list.forEach(function(g){ count[authorTrack(g)]++; });
+    var dis = list.filter(function(g){
+      var hold = authorTrack(g) === "hold", f = g.status !== "closed";
+      return (f && hold) || (!f && !hold);
+    });
+    var heldClaims = scored.filter(function(g){ return g.claimSupported === true; }).length;
+    function item(v, t){ return '<div class="sumitem"><b>' + v + '</b>' + t + '</div>'; }
+    $("#triage-sum").innerHTML =
+      item(n, "public proposals coded by the author") + item(funded, "funded by Manifund donors") +
+      item(count.std, "to the standard track") + item(count.hold, "held for revision") +
+      (count.long ? item(count.long, "long-horizon") : "") +
+      item(dis.length, "where the triage and the donors differ") +
+      item(heldClaims + " of " + scored.length, "scored claims held");
+
+    var yes = {};
+    PRES.forEach(function(k){ yes[k] = list.filter(function(g){ return g.pre[k] === 1; }).length; });
+    var oneQ = list.every(function(g){ return (authorTrack(g) === "std") === (g.pre.art === 1); });
+    var ct = crossTab(authorTrack);
+    var full = scored.filter(function(g){ return g.ev.ratio >= 0.99; }), part = scored.filter(function(g){ return g.ev.ratio < 0.99; });
+    function h(l){ return l.filter(function(g){ return g.claimSupported === true; }).length; }
+    var luthien = byId(state.grants, "PUB-04");
+    var lScore = luthien ? PRES.filter(function(k){ return luthien.pre[k] === 1; }).length : 0;
+    $("#triage-finding").innerHTML =
+      '<div class="fline"><span>Where the triage and the donors differ</span><p>' + dis.length + ' of ' + n + ': ' +
+        dis.map(function(g){ return g.id + (g.status !== "closed" ? " was funded and is held here" : " closed unfunded and passes here"); }).join("; ") +
+        '. The seven decisions were made by different donors on one platform, so there is no single funder filter to beat. A standard track is a payment schedule. It is not a decision to fund.</p></div>' +
+      '<div class="fline"><span>How much each question did</span><p>Claim: yes on ' + yes.claim + ' of ' + n + '. Artifact: yes on ' + yes.art + ' of ' + n + '. Stop rule: yes on ' + yes.stop + ' of ' + n + '.' +
+        (yes.stop === 0 ? ' No proposal wrote a stop rule, so the third question changed no track.' : '') +
+        (oneQ ? ' Every proposal with an artifact address went standard and every one without was held. On this sample the triage is one question.' : '') + '</p></div>' +
+      '<div class="fline"><span>Does the track sort the outcomes</span><p>' + crossText(ct) + ' Claims that held: ' + heldText(ct) + '. The same five by the donors\' funding ratio: fully funded ' + h(full) + ' of ' + full.length + ', below goal ' + h(part) + ' of ' + part.length +
+        '. On these five the triage sorts no better than the signal the donors already had. Five rows cannot show a difference either way.</p></div>' +
+      '<div class="fline"><span>What the triage cannot see</span><p>PUB-04 passed ' + lScore + ' of the three questions and its claim was refuted by its own author, about sixteen months after the proposal was posted. A falsifiable claim and a real artifact do not tell you whether the claim is true. Only the later check does.</p></div>';
+  }
+
+  /* ---------- blind sessions: an outside coder (triage) or reader (pilot) ---------- */
+  var BLIND = {
+    triage:{box:"#blind-triage", rest:"#triage-rest", keys:PRES, meta:PRE, noun:"proposal",
+      title:"Outside coder, blind to the outcomes",
+      how:"A second person answers the three questions from the proposal text alone. While the session runs this page hides the outcomes, the donors' decisions and the author's answers, and it times each proposal. It cannot hide the Manifund page: the linked proposal pages are live and carry post-grant updates, comments and a funding bar, so a coder who follows a link can read how the grant turned out. Nothing on this page shows that the coder did not look, and there is no guarantee an outside reader arrives without knowing the result. What the session records is the time and the answers, not what the coder read.",
+      items:pubRows,
+      links:function(g){ return [["Proposal page", g.sourceUrl]]; },
+      body:function(){ return "Read the proposal text only. Ignore updates, comments and the funding bar."; }},
+    pilot:{box:"#blind-pilot", rest:"#pilot-rest", keys:CHECKS, meta:CHECK, noun:"grant",
+      title:"Outside reader, blind to the author's answers",
+      how:"A second person answers the three outcome questions for the five scored grants without seeing pass A or pass B, and the page times each grant. It hides my two columns, not the linked pages: the grant pages carry the final report and, on PUB-04, the author's own post-mortem, so a reader who opens them can see the outcome. The session records minutes and answers; it cannot show what the reader already knew.",
+      items:pubScored,
+      links:function(g){ return [["Grant page", g.sourceUrl], ["Artifact", g.artifactUrl]]; },
+      body:function(g){ return "Claim to check: " + g.claim; }}
+  };
+  function blindResult(kind, res){
+    var cfg = BLIND[kind], list = cfg.items().filter(function(g){ return res.items[g.id]; }), n = list.length;
+    var total = sum(list.map(function(g){ return res.items[g.id].min; }));
+    var out = '<div class="finding" style="margin:0 0 12px">' +
+      '<div class="fline"><span>' + (kind === "triage" ? "Coder" : "Reader") + '</span><p>' + esc(res.name) + ', finished ' + esc(res.finished) + '. ' +
+        Math.round(total * 10) / 10 + ' minutes for ' + n + ' ' + cfg.noun + 's, ' + (n ? Math.round(total / n * 10) / 10 : 0) + ' each on average.</p></div>';
+    function agree(ref){
+      var by = {}, a = 0;
+      cfg.keys.forEach(function(k){
+        by[k] = list.filter(function(g){ return res.items[g.id].ans[k] === ref(g)[k]; }).length;
+        a += by[k];
+      });
+      return a + ' of ' + (n * cfg.keys.length) + ' answers. ' + cfg.keys.map(function(k){ return cfg.meta[k].label + ' ' + by[k] + '/' + n; }).join(', ') + '.';
+    }
+    if(kind === "triage"){
+      var mine = function(g){ return trackFor(res.items[g.id].ans, NEW_REC).track; };
+      var c = {std:0, long:0, hold:0};
+      list.forEach(function(g){ c[mine(g)]++; });
+      var diff = list.filter(function(g){ return mine(g) !== authorTrack(g); });
+      var ct = crossTab(mine);
+      out += '<div class="fline"><span>Agreement with the author</span><p>' + agree(function(g){ return g.pre; }) + '</p></div>' +
+        '<div class="fline"><span>Tracks from the coder\'s answers</span><p>Standard ' + c.std + ', long-horizon ' + c.long + ', held ' + c.hold + '. ' +
+          (diff.length ? 'Differs from the author\'s track on ' + diff.map(function(g){ return g.id; }).join(', ') + '.' : 'Same track as the author on all ' + n + '.') + '</p></div>' +
+        '<div class="fline"><span>Coder\'s track against outcome</span><p>' + crossText(ct) + ' Claims that held: ' + heldText(ct) + '.</p></div>' +
+        '<div class="fline"><span>What this is</span><p>Two people on seven proposals. It says whether the questions can be answered the same way by someone else. It does not say the track predicts anything, and it does not show the coder was blind: this page hid my answers, not the Manifund page behind each link.</p></div>';
+    } else {
+      var perGrant = n ? total / n : 0;
+      out += '<div class="fline"><span>Agreement with pass A</span><p>' + agree(function(g){ return g.checks.a; }) + '</p></div>' +
+        '<div class="fline"><span>Agreement with pass B</span><p>' + agree(function(g){ return g.checks.b; }) + '</p></div>' +
+        '<div class="fline"><span>Measured time</span><p>' + Math.round(perGrant * 10) / 10 + ' minutes per grant for one reader. Two readers at $' + state.rate + ' an hour would cost ' +
+          money(perGrant / 60 * state.rate * 2) + ' per check, against the ' + money(meanCost()) + ' estimate.</p></div>' +
+        '<div class="fline"><span>What this is</span><p>One outside reader on five grants: enough to replace the author\'s second column, not enough for a rate. The session timed the reading; it did not control what the reader had already seen on the linked pages.</p></div>';
+    }
+    return out + '</div>';
+  }
+  function renderBlind(kind){
+    var cfg = BLIND[kind], res = state.blind[kind];
+    var active = !!(session && session.kind === kind);
+    $(cfg.rest).hidden = active;
+    var h = '<div class="panel blindp"><div class="panel-head"><h3>' + cfg.title + '</h3><span class="mini">' +
+      (active ? "Session running · the rest of this tab is hidden" : (res ? "Recorded" : "None recorded yet")) + '</span></div><div class="pad">';
+    if(active){
+      var list = cfg.items();
+      var allDone = list.every(function(g){ return session.items[g.id].ms != null; });
+      h += '<p class="helper" style="margin:0 0 12px">' + esc(session.name) + ', answer each ' + cfg.noun + ' on its own. Press Start when you begin reading one; the timer stops at your third answer.</p>';
+      h += list.map(function(g){
+        var s = session.items[g.id], started = s.t0 != null, done = s.ms != null;
+        return '<div class="bitem"><div class="bhd"><b>' + g.id + ' · ' + esc(g.title) + '</b><span class="mini">' + (done ? mins(s.ms) + " min" : (started ? "reading" : "not started")) + '</span></div>' +
+          '<p class="helper">' + esc(cfg.body(g)) + '</p><p class="src">' +
+          cfg.links(g).filter(function(l){ return l[1]; }).map(function(l){ return '<a class="inline" href="' + esc(l[1]) + '" target="_blank" rel="noopener">' + l[0] + '</a>'; }).join(" ") + '</p>' +
+          (started ? cfg.keys.map(function(k){
+            function b(v){ return '<button type="button" class="segbtn' + (s.ans[k] === v ? " on" : "") + '" data-val="' + v + '" data-bid="' + g.id + '" data-k="' + k + '">' + (v ? "Yes" : "No") + '</button>'; }
+            return '<div class="brow"><span>' + cfg.meta[k].label + '<em>' + cfg.meta[k].hint + '</em></span><span class="seg">' + b(1) + b(0) + '</span></div>';
+          }).join("") : '<button class="btn ghost small" type="button" data-bstart="' + g.id + '">Start reading</button>') + '</div>';
+      }).join("");
+      h += '<div class="actions"><button class="btn small" type="button" data-bfinish="1"' + (allDone ? "" : " disabled") + '>Finish and record</button>' +
+        '<button class="btn ghost small" type="button" data-bcancel="1">Cancel, record nothing</button></div>';
+    } else if(res){
+      h += blindResult(kind, res) + '<div class="actions" style="margin-top:0"><button class="btn ghost small" type="button" data-bexport="' + kind + '">Export this session (JSON)</button>' +
+        '<button class="btn danger small" type="button" data-bclear="' + kind + '">Delete this session</button></div>';
+    } else {
+      h += '<p class="helper" style="margin:0 0 12px">' + cfg.how + '</p>' +
+        '<div class="actions" style="margin-top:0"><input type="text" id="bname-' + kind + '" placeholder="Name of the outside ' + (kind === "triage" ? "coder" : "reader") + '" style="max-width:260px">' +
+        '<button class="btn small" type="button" data-bsession="' + kind + '">Start a blind session</button><span class="hint" id="berr-' + kind + '"></span></div>' +
+        '<p class="helper" style="margin-top:12px">Or load a session the outside person recorded on their own copy of this file: <input type="file" accept="application/json,.json" data-bimport="' + kind + '" style="font-size:12px"></p>';
+    }
+    $(cfg.box).innerHTML = h + '</div></div>';
+  }
+
+  /* ---------- triage: live queue ---------- */
+  function queueItems(){
+    var items = CANDIDATES.map(function(c, i){
+      return {kind:"ill", key:"c" + i, title:c.name, applicant:c.applicant, ask:c.ask, type:c.type, claim:c.claim, score:c.score, pre:state.queue[i]};
+    });
+    state.apps.filter(function(a){ return a.status === "submitted"; }).slice().reverse().forEach(function(a){
+      items.push({kind:"app", key:a.id, title:a.applicant + " · " + (a.project || "Untitled"), applicant:a.applicant, ask:a.amount, type:a.type, claim:a.claim, pre:a.pre, app:a});
+    });
+    items.forEach(function(it){
+      it.rec = recordFor(it.applicant);
+      it.tr = trackFor(it.pre, it.rec);
+      it.terms = termsFor(it.rec);
+    });
+    ["std","long"].forEach(function(t){
+      var same = items.filter(function(it){ return it.tr.track === t; });
+      same.slice().sort(function(a, b){ return (a.terms.rank - b.terms.rank) || (items.indexOf(a) - items.indexOf(b)); })
+        .forEach(function(it, i){ it.pos = i + 1; it.of = same.length; });
+    });
+    return items;
+  }
+  function grantedStruct(a, tr, terms){
+    if(tr.track === "long") return {key:"long", note:"Assigned by the three answers."};
+    if(a.struct === "small"){
+      if(terms.sixty === "auto") return {key:"small", note:"60% granted on the verified row. No note needed."};
+      if(terms.sixty === "no") return {key:"standard", note:"60% was requested. It is not available with a silent stop on record."};
+      return a.accept ? {key:"small", ask:true, note:"60% granted: the reviewer accepted the cash-flow note."}
+        : {key:"standard", ask:true, note:"60% was requested. Until the reviewer accepts the note, the schedule is 30/70."};
+    }
+    if(a.struct === "draw"){
+      if(!terms.draw) return {key:"standard", note:"A monthly draw was requested. It is not available with a silent stop on record."};
+      return a.accept ? {key:"draw", ask:true, note:"Monthly draw granted by the reviewer."}
+        : {key:"standard", ask:true, note:"A monthly draw was requested. Until the reviewer accepts it, the schedule is 30/70."};
+    }
+    return {key:"standard", note:""};
+  }
+  function segYN(attr, key, k, cur){
+    function b(v){ return '<button type="button" class="segbtn' + (cur === v ? " on" : "") + '" data-val="' + v + '" data-' + attr + '="' + key + '" data-k="' + k + '" aria-pressed="' + (cur === v) + '">' + (v ? "Yes" : "No") + '</button>'; }
+    return '<span class="seg">' + b(1) + b(0) + '</span>';
+  }
+  function queueCard(it){
+    var a = it.app, t = it.tr.track;
+    var recCls = it.rec.type === "silent" ? "silent" : (it.rec.type === "verified" ? "verified" : (it.rec.type === "new" ? "new" : ""));
+    var h = '<div class="qcard" data-qkey="' + it.key + '"><div class="qtop"><div><div class="qname">' + esc(it.title) + '</div>' +
+      '<div class="qmeta">Asks ' + money(it.ask) + ' · ' + esc(it.type) + (it.kind === "ill" ? ' · reviewer score ' + it.score + ' · invented applicant' : ' · submitted from the claim sheet') + '</div></div>' +
+      '<span class="badge track ' + t + '">' + TRACK_LABEL[t] + '</span></div>' +
+      '<p class="qclaim">' + esc(it.claim) + '</p>';
+    if(a){
+      h += '<dl class="logdone">' + dt("Artifact, as written", a.artifact ? esc(a.artifact) : '<span class="masked">left blank</span>') +
+        dt("Stop rule, as written", a.stop ? esc(a.stop) : '<span class="masked">left blank</span>') + '</dl>';
+    }
+    h += PRES.map(function(k){
+      return '<div class="brow"><span>' + PRE[k].label + '<em>' + PRE[k].hint + '</em></span>' + segYN("q", it.key, k, it.pre[k]) + '</div>';
+    }).join("");
+    h += '<div class="qhist ' + recCls + '">Record: ' + esc(it.rec.text) + ' ' + esc(it.terms.text) + '</div>';
+    h += '<div class="qres"><span>' + esc(it.tr.why) + '</span>' + (it.pos ? '<span class="rank">Position ' + it.pos + ' of ' + it.of + ' in this track</span>' : '') + '</div>';
+    if(a && (t === "std" || t === "long")){
+      var gs = grantedStruct(a, it.tr, it.terms);
+      if(a.struct === "small") h += '<p class="helper">Cash-flow note: ' + (a.cashflow ? esc(a.cashflow) : "none written") + '</p>';
+      if(gs.note) h += '<p class="helper">' + esc(gs.note) + '</p>';
+      if(gs.ask) h += '<label class="cmp" style="margin-top:8px"><input type="checkbox" data-accept="' + a.id + '"' + (a.accept ? " checked" : "") + '> ' +
+        (a.struct === "small" ? "Accept the cash-flow note and release 60% up front" : "Accept the monthly draw request") + '</label>';
+      h += '<div class="actions" style="margin-top:12px"><button class="btn small" type="button" data-register="' + a.id + '">Fund and register in the ledger · ' + STRUCT[gs.key].short + '</button></div>';
+    }
+    if(a && t === "hold"){
+      h += '<div class="actions" style="margin-top:12px"><button class="btn ghost small" type="button" data-return="' + a.id + '">Return the three answers to the applicant</button></div>';
+    }
+    return h + '</div>';
+  }
+  function renderQueue(){ $("#queue").innerHTML = queueItems().map(queueCard).join(""); }
+  function hash(s){
+    var h = 5381;
+    for(var i = 0; i < s.length; i++){ h = ((h << 5) + h + s.charCodeAt(i)) >>> 0; }
+    return h.toString(16).padStart(6, "0").slice(-6);
+  }
+  function registerApp(a){
+    var it = queueItems().filter(function(x){ return x.app === a; })[0];
+    if(!it || (it.tr.track !== "std" && it.tr.track !== "long")) return;
+    var gs = grantedStruct(a, it.tr, it.terms), s = STRUCT[gs.key], now = new Date();
+    var first = Math.round(a.amount * s.first / 100);
+    var e = {
+      id:"LG-26-" + (111 + state.entries.length), appId:a.id, applicant:a.applicant, funder:a.funder, project:a.project || "Untitled claim",
+      amount:a.amount, type:a.type, claim:a.claim, artifact:a.artifact, stop:a.stop, cashflow:a.cashflow,
+      track:it.tr.track, pre:clone(a.pre), struct:gs.key, structNote:gs.note, first:first, paid:first, payments:gs.key === "draw" ? 1 : null, held:Math.round(a.amount * s.held / 100),
+      visibility:a.visibility, hours:hoursFor(a.type), cost:costFor(a.type),
+      registeredOn:fmtStamp(now), stamp:now.toISOString(), regISO:localISO(now),
+      windowClose:fmtDate(localISO(addMonths(now, s.window))),
+      embargoUntil:fmtDate(localISO(addMonths(now, 12))), embargoISO:localISO(addMonths(now, 12)),
+      checks:null, status:"pending", stopLog:false, stopFlag:false, stopLogEntry:null, silentISO:null,
+      fingerprint:hash(a.claim + a.artifact + a.stop)
+    };
+    state.entries.unshift(e);
+    a.status = "registered"; a.entryId = e.id;
+    save(); renderAll();
+  }
+  $("#queue").addEventListener("click", function(ev){
+    var t = ev.target.closest ? ev.target : null;
+    if(!t) return;
+    var b = t.closest(".segbtn[data-q]");
+    if(b){
+      var key = b.getAttribute("data-q"), k = b.getAttribute("data-k"), v = parseInt(b.getAttribute("data-val"), 10);
+      if(/^c\d+$/.test(key)) state.queue[parseInt(key.slice(1), 10)][k] = v;
+      else { var a = byId(state.apps, key); if(a) a.pre[k] = v; }
+      save(); renderQueue(); return;
+    }
+    var r = t.closest("[data-register]");
+    if(r){ var ar = byId(state.apps, r.getAttribute("data-register")); if(ar) registerApp(ar); return; }
+    var ret = t.closest("[data-return]");
+    if(ret){
+      var ab = byId(state.apps, ret.getAttribute("data-return"));
+      if(ab){
+        ab.status = "returned";
+        ab.returnWhy = trackFor(ab.pre, recordFor(ab.applicant)).why;
+        save(); renderAll();
+      }
+    }
+  });
+  $("#queue").addEventListener("change", function(ev){
+    var c = ev.target.closest ? ev.target.closest("[data-accept]") : null;
+    if(!c) return;
+    var a = byId(state.apps, c.getAttribute("data-accept"));
+    if(a){ a.accept = c.checked; save(); renderQueue(); }
+  });
+
+  /* ---------- claim sheet ---------- */
+  var TYPE_CHECK = {
+    Dataset:"Rows, schema and licence match the claim. Trace 10 random rows to their source.",
+    Code:"A clean checkout builds and runs the demo in under 15 minutes.",
+    Report:"Method, sample size and limits are stated. Check 5 claims against their sources.",
+    Evaluation:"The evaluation runs on 2 models and 2 prompts the applicant did not choose.",
+    Event:"Attendance list with dates, plus five-minute interviews with 3 participants.",
+    Deployment:"Live URL, 7 days of logs, and one user outside the team."
+  };
+  var cs = {applicant:"#cs-applicant", funder:"#cs-funder", project:"#cs-project", amount:"#cs-amount", claim:"#cs-claim",
+    struct:"#cs-struct", type:"#cs-type", vis:"#cs-vis", artifact:"#cs-artifact", stop:"#cs-stop", cashflow:"#cs-cashflow"};
+  function val(id){ return ($(id).value || "").trim(); }
+  function reqStruct(){ var k = val(cs.struct); return (STRUCT[k] && k !== "long") ? k : "standard"; }
+  function missing(){
+    var out = [], amt = parseFloat(val(cs.amount));
+    if(val(cs.applicant).length < 2) out.push("an applicant name");
+    if(isNaN(amt) || amt <= 0) out.push("an amount");
+    else if(amt > 50000) out.push("an amount under $50,000");
+    if(val(cs.claim).length < 40) out.push("a claim of 40 characters or more");
+    return out;
+  }
+  function updateClaim(){
+    var type = val(cs.type) || "Dataset", hours = hoursFor(type), amt = parseFloat(val(cs.amount));
+    var okAmt = !isNaN(amt) && amt > 0;
+    var claim = val(cs.claim) || "The claim is not written yet.", artifact = val(cs.artifact) || "No address given.";
+    var items = [
+      {title:"Artifact exists", body:"Open it where the sheet says: <em>" + esc(artifact) + "</em> Save the URL, the date and a screenshot."},
+      {title:"External use", body:"One organisation outside the applicant's team used it: a citation, a fork with commits, or a deployment by a named team."},
+      {title:"Question answered", body:"The claim: <em>" + esc(claim) + "</em> The reader marks it true or false from the artifact. An answer of no still counts as answered. " + (TYPE_CHECK[type] || "")}
+    ];
+    $("#checklist").innerHTML = items.map(function(it, i){
+      return '<li><span class="cnum">C' + (i+1) + '</span><div><div class="ctitle">' + it.title + '<span class="ctag">Binary</span></div><p class="cbody">' + it.body + '</p></div></li>';
+    }).join("");
+    $("#cl-meta").textContent = "3 checks · est. " + hours + " h per reader";
+    $("#cl-cost").textContent = "Estimate: 2 × " + hours + " h × $" + state.rate + " = " + money(costFor(type)) + ". Not measured, and it leaves out recruiting, training and disputes.";
+
+    var k = reqStruct(), s = STRUCT[k];
+    $("#cashflow-field").hidden = k !== "small";
+    $("#struct-help").textContent = k === "standard" ? "The default. Nothing to review."
+      : (k === "small" ? "A request. The reviewer accepts the note below, or the applicant has a verified row, or the schedule is 30/70."
+        : "A request. Six monthly payments and 25% held. The reviewer accepts it or the schedule is 30/70.");
+    var help = $("#amount-help");
+    if(okAmt && amt > 50000){ help.className = "err"; help.textContent = "Cap is $50,000. The sheet covers one decision, not a round."; }
+    else { help.className = "helper"; help.textContent = "One decision, not a round. Anything above $50,000 goes to a different process."; }
+
+    $("#sched-meta").textContent = s.short + " · check at month " + s.window;
+    $("#tbar-up").style.width = (100 - s.held) + "%";
+    $("#tbar-on").style.width = s.held + "%";
+    $("#tranche-up-label").textContent = s.firstLabel;
+    $("#tranche-up").textContent = okAmt ? money(amt * s.first / 100) : "$0";
+    $("#tranche-on").textContent = okAmt ? money(amt * s.held / 100) : "$0";
+    $("#sched-rule").textContent = s.rule + " This is the request. The triage tab decides.";
+
+    var pre = {claim: val(cs.claim).length >= 40 ? 1 : 0, art: val(cs.artifact) ? 1 : 0, stop: val(cs.stop) ? 1 : 0};
+    var rec = recordFor(val(cs.applicant)), tr = trackFor(pre, rec);
+    $("#cs-preview").innerHTML = PRES.map(function(q){
+        return '<div class="brow"><span>' + PRE[q].label + '</span><span class="mini">' + (pre[q] ? "written" : "blank: the reviewer will read that as no") + '</span></div>';
+      }).join("") +
+      '<p class="helper" style="margin-top:10px">Best case, if the reviewer says yes to every field you filled: <b style="color:var(--ink)">' + TRACK_LABEL[tr.track] + '</b>. ' + esc(tr.why) + '</p>' +
+      '<p class="helper">Record for this name: ' + esc(rec.text) + ' ' + esc(termsFor(rec).text) + '</p>' +
+      '<p class="helper">Filling a field is not a yes. The reviewer answers the three questions, and this sheet cannot answer for them.</p>';
+
+    var miss = missing(), h = $("#cs-hint");
+    $("#cs-register").disabled = miss.length > 0;
+    if(miss.length){ h.className = "hint warn"; h.textContent = "Still needed: " + miss.join(", ") + "."; }
+    else { h.className = "hint"; h.textContent = "Ready. It goes to the live queue on the triage tab."; }
+  }
+  Object.keys(cs).forEach(function(k){
+    $(cs[k]).addEventListener("input", updateClaim);
+    $(cs[k]).addEventListener("change", updateClaim);
+  });
+  $("#cs-example").addEventListener("click", function(){
+    $(cs.applicant).value = "Example Lab";
+    $(cs.funder).value = "Manifund";
+    $(cs.project).value = "Refusal drift replication";
+    $(cs.amount).value = "12000";
+    $(cs.claim).value = "By June 2027, 300 refusal-failure prompts will be usable by two labs outside this team without cleanup.";
+    $(cs.struct).value = "standard";
+    $(cs.type).value = "Dataset";
+    $(cs.vis).value = "public";
+    $(cs.artifact).value = "Public repo, 300 labelled prompts, CC BY 4.0, one-page label guide.";
+    $(cs.stop).value = "Stop if fewer than 150 prompts pass the back-check by month 4. Log the failures and keep the sheet.";
+    $(cs.cashflow).value = "";
+    updateClaim();
+  });
+  $("#cs-register").addEventListener("click", function(){
+    if(missing().length) return;
+    var a = {
+      id:"AP-" + (state.apps.length + 1), applicant:val(cs.applicant), funder:val(cs.funder) || "Other funder", project:val(cs.project),
+      amount:Math.round(parseFloat(val(cs.amount))), claim:val(cs.claim), artifact:val(cs.artifact), stop:val(cs.stop),
+      struct:reqStruct(), cashflow:val(cs.cashflow), type:val(cs.type) || "Dataset", visibility:val(cs.vis) || "public",
+      pre:{claim:null, art:null, stop:null}, accept:false, status:"submitted", stamp:new Date().toISOString()
+    };
+    state.apps.unshift(a);
+    save(); renderAll();
+    $("#cs-hint").className = "hint";
+    $("#cs-hint").textContent = "Submitted as " + a.id + ". Open the triage tab and answer the three questions as the reviewer.";
+  });
+
+  /* A draw pays a twelfth-and-a-half a month; a stop settles against the payments made, not the first one. */
+  function perPayment(e){ return Math.round(e.amount * STRUCT.draw.first / 100); }
+  function paymentsMade(e){ return e.payments == null ? 1 : e.payments; }
+  function paidToDate(e){
+    if(e.struct === "draw") return perPayment(e) * paymentsMade(e);
+    return (e.paid == null ? e.first : e.paid);
+  }
+  function logFormHTML(e){
+    var id = e.id, draw = e.struct === "draw", per = perPayment(e), paid = paidToDate(e), made = paymentsMade(e);
+    var paidField = draw
+      ? '<input type="number" id="lg-paid-' + id + '" data-f="paid" value="' + paid + '" readonly aria-label="Paid out so far, set by the payment count">'
+      : '<input type="number" id="lg-paid-' + id + '" data-f="paid" min="0" max="' + e.amount + '" step="100" value="' + paid + '" aria-label="Paid out so far">';
+    var countRow = draw
+      ? '<div class="two"><div><label for="lg-count-' + id + '">Monthly payments paid (of six)</label><input type="number" id="lg-count-' + id + '" data-f="payments" min="0" max="6" step="1" value="' + made + '"></div>' +
+        '<div><label for="lg-paid-' + id + '">Paid out so far (USD)</label>' + paidField + '<div class="helper">' + money(per) + ' each. Set by the count on the left.</div></div></div>'
+      : '<div class="two"><div><label for="lg-paid-' + id + '">Paid out so far (USD)</label>' + paidField + '<div class="helper">Raise it if a second payment went out before the stop.</div></div><div></div></div>';
+    return '<div class="logform" data-logform="' + id + '"><h4>Stop-log</h4>' +
+      '<p class="helper" style="margin:0 0 10px">Agreed ' + money(e.amount) + '. Paid out so far <b data-paidout>' + money(paid) + '</b>' +
+        (draw ? ' · <span data-notmade>' + (6 - made) + '</span> of six payments not made' : '') + '. Spend cannot be more than what was paid out.' + '</p>' +
+      '<p class="helper" data-selfnote style="margin:0 0 10px">The paid-out figure and the spend are typed in by whoever files this log. A real ledger would take what was paid from the funder\'s payment record. This page cannot move the clock either, so a later month is entered by hand.</p>' +
+      '<div class="two"><div><label for="lg-date-' + id + '">Stopped on</label><input type="date" id="lg-date-' + id + '" data-f="stoppedOn" value="' + todayISO() + '" min="' + e.regISO + '" max="' + todayISO() + '"></div>' +
+        '<div><label for="lg-spent-' + id + '">Spent so far (USD)</label><input type="number" id="lg-spent-' + id + '" data-f="spent" min="0" max="' + paid + '" step="100" placeholder="0"></div></div>' +
+      countRow +
+      '<div class="two"><div><label for="lg-trigger-' + id + '">What fired the stop</label><input type="text" id="lg-trigger-' + id + '" data-f="trigger" placeholder="Which trigger, in one line"></div>' +
+        '<div><label for="lg-kept-' + id + '">What was kept</label><input type="text" id="lg-kept-' + id + '" data-f="kept" placeholder="Datasets, notebooks, code that survives"></div></div>' +
+      '<div class="two"><div><label for="lg-next-' + id + '">What not to repeat</label><input type="text" id="lg-next-' + id + '" data-f="notRepeat" placeholder="One line the next team can use"></div>' +
+        '<div><label for="lg-link-' + id + '">Evidence link</label><input type="url" id="lg-link-' + id + '" data-f="link" placeholder="https://"></div></div>' +
+      '<p class="helper" style="margin-top:10px" data-settle>To return: \u2014 · never paid, cancelled: ' + money(e.amount - paid) + '</p>' +
+      '<div class="actions" style="margin-top:10px"><button class="btn small" type="button" data-submit-log="' + id + '">File the stop-log</button>' +
+        '<button class="btn ghost small" type="button" data-logtoggle="' + id + '">Cancel</button><span class="hint warn" data-logerr="' + id + '"></span></div></div>';
+  }
+  function settleLine(e, form){
+    var out = $("[data-settle]", form);
+    if(!out) return;
+    var paid = parseFloat(($('[data-f="paid"]', form) || {}).value), spent = parseFloat(($('[data-f="spent"]', form) || {}).value);
+    if(isNaN(paid)){ out.innerHTML = "Enter what was paid out so far."; return; }
+    var rest = Math.max(0, e.amount - paid);
+    out.innerHTML = "To return: <b>" + (isNaN(spent) ? "\u2014" : money(Math.max(0, paid - spent))) + "</b>" +
+      (isNaN(spent) ? "" : " (paid " + money(paid) + " minus spent " + money(spent) + ")") +
+      " · never paid, cancelled: <b>" + money(rest) + "</b>" +
+      (isNaN(spent) || spent <= paid ? "" : ' · <span style="color:var(--red)">spend is above what was paid out</span>');
+  }
+  function stopLogHTML(e){
+    var l = e.stopLogEntry;
+    if(!l) return "";
+    var when = l.late ? l.days + " days after the stop, past the 30-day limit" : (l.days === 0 ? "on the day of the stop" : l.days + " days after the stop");
+    var paid = (l.paid == null ? e.first : l.paid), unpaid = (l.unpaid == null ? Math.max(0, e.amount - paid) : l.unpaid);
+    var payNote = l.payments == null ? "" : " · " + l.payments + " of six monthly payments";
+    return '<div class="logform ' + (l.late ? "late" : "ok") + '"><h4>Stop-log · filed ' + esc(l.at) + ' · ' + when + '</h4><dl class="logdone">' +
+      dt("Stopped on", fmtDate(l.stoppedOn)) + dt("Trigger", esc(l.trigger)) +
+      dt("Money", "Paid out " + money(paid) + payNote + ", as entered · spent " + money(l.spent) + ", self-reported · <b>" + money(l.toReturn) + " to return to the funder</b> · " + money(unpaid) + " was never paid and is cancelled") +
+      dt("Kept", esc(l.kept)) + dt("Not to repeat", esc(l.notRepeat)) +
+      dt("Evidence", l.link ? '<a class="inline" href="' + esc(l.link) + '" target="_blank" rel="noopener">' + esc(l.link) + '</a>' : "none attached") +
+      '</dl></div>';
+  }
+  function answerHTML(id, flagISO){
+    var a = state.answers[id];
+    if(a) return '<div class="logform ok"><h4>Answer on file · ' + esc(a.at) + '</h4><p style="font-size:12.5px">' + esc(a.text) + '</p><p class="helper">It sits beside the flag. Neither is removed.</p></div>';
+    if(!flagISO) return "";
+    var d = daysBetween(flagISO, todayISO());
+    if(d > 14) return '<p class="lnote">The 14-day answer window closed on ' + fmtDate(addDaysISO(flagISO, 14)) + '. No answer was filed, so the flag stands unanswered.</p>';
+    return '<div class="logform"><h4>Answer the flag · one answer, ' + (14 - d) + ' days left</h4>' +
+      '<textarea rows="2" data-answer-text="' + id + '" placeholder="What happened, in the applicant\'s words. It cannot be edited after filing."></textarea>' +
+      '<div class="actions" style="margin-top:8px"><button class="btn small" type="button" data-answer-submit="' + id + '">File the answer</button><span class="hint warn" data-answer-err="' + id + '"></span></div></div>';
+  }
+  function entryHTML(e){
+    var st = statusOf(e), s = STRUCT[e.struct];
+    var paidNow = e.stopLogEntry ? (e.stopLogEntry.paid == null ? e.first : e.stopLogEntry.paid) : paidToDate(e);
+    var madeNow = e.stopLogEntry && e.stopLogEntry.payments != null ? e.stopLogEntry.payments : paymentsMade(e);
+    var paidNote = e.struct === "draw"
+      ? money(paidNow) + " (" + madeNow + " of six monthly payments, " + money(perPayment(e)) + " each). " + money(e.amount - paidNow) + (st === "stopped" ? " never paid, cancelled." : " not yet paid.")
+      : money(paidNow) + " (" + s.firstLabel + "). " + money(e.amount - paidNow) + (st === "stopped" ? " never paid, cancelled." : " not yet paid.");
+    var vis = e.visibility === "embargo" ? "12 month embargo. Anonymised in the public ledger until the embargo lifts (" + quarter(e.embargoISO) + ")." : "Named in the public ledger.";
+    var h = '<div class="panel entry-card"><div class="panel-head"><div><span class="eid">' + e.id + '</span></div>' +
+      '<span class="badge ' + st + '">' + ST_LABEL[st] + '</span></div><div class="pad"><dl class="dl">' +
+      dt("Applicant", esc(e.applicant)) + dt("Project", esc(e.project)) + dt("Funder", esc(e.funder)) + dt("Amount", money(e.amount)) +
+      dt("Track", TRACK_LABEL[e.track] + ". Reviewer: " + PRES.map(function(k){ return PRE[k].label.toLowerCase() + " " + (e.pre[k] ? "yes" : "no"); }).join(", ")) +
+      dt("Schedule", esc(s.short) + (e.structNote ? ". " + esc(e.structNote) : "")) +
+      dt("Paid out so far", paidNote) +
+      dt("Registered", esc(e.registeredOn)) + dt("Check opens", esc(e.windowClose) + " (month " + s.window + ")") +
+      dt("Public record", esc(vis)) + dt("Est. check", money(e.cost) + " · 2 × " + e.hours + " h × $" + state.rate + ", an estimate") + '</dl>';
+    if(st !== "stopped"){
+      h += '<div class="next"><b>What happens next</b><ol><li>The check opens when the window closes.</li><li>Two readers answer the three questions on their own. No reader pool exists yet.</li><li>The outcome and any disagreement go to the ledger, and the next triage looks this row up.</li></ol></div>' +
+        '<div class="actions"><button class="btn ghost small" type="button" data-go="ledger">Open in ledger</button>' +
+        '<button class="btn ghost small" type="button" data-logtoggle="' + e.id + '">' + (state.openLog[e.id] ? "Hide the stop-log form" : "Stop early · file a stop-log") + '</button>' +
+        '<button class="btn danger small" type="button" data-silent="' + e.id + '">Stop early · no log</button></div>' +
+        (state.openLog[e.id] ? logFormHTML(e) : "");
+    } else {
+      h += '<div class="actions"><button class="btn ghost small" type="button" data-go="ledger">Open in ledger</button><button class="btn ghost small" type="button" data-go="triage">Open the triage tab</button></div>' +
+        stopLogHTML(e) +
+        (e.stopFlag ? '<p class="helper" style="color:var(--red);margin-top:10px">' + (e.stopLogEntry ? "The log came after the 30-day limit, so the row carries a silent-stop flag." : "No log was filed, so the row carries a silent-stop flag.") +
+          ' While it is unanswered, the next application under this name is held.</p>' + answerHTML(e.id, e.silentISO) : '<p class="helper" style="color:var(--green);margin-top:10px">Log filed inside 30 days. The next application under this name keeps normal terms.</p>');
+    }
+    return h + '</div><div class="panel-note">A stop is allowed. It returns only what was paid out and not spent, and it never releases held money.</div></div>';
+  }
+  function renderSlot(){
+    var a = state.apps[0], slot = $("#entry-slot");
+    if(!a){
+      slot.innerHTML = '<div class="panel pad"><div class="empty-state">Nothing submitted yet. A submitted sheet waits in the live queue on the triage tab. The ledger entry appears here once a reviewer has put it on a track.</div></div>';
+      return;
+    }
+    var e = a.status === "registered" ? byId(state.entries, a.entryId) : null;
+    if(e){ slot.innerHTML = entryHTML(e); return; }
+    if(a.status === "returned"){
+      slot.innerHTML = '<div class="panel"><div class="panel-head"><h3>' + a.id + ' returned for revision</h3><span class="badge track hold">Revise and hold</span></div><div class="pad">' +
+        PRES.map(function(k){ return '<div class="brow"><span>' + PRE[k].label + '</span><span class="mini">reviewer said ' + (a.pre[k] ? "yes" : "no") + '</span></div>'; }).join("") +
+        '<p class="helper" style="margin-top:10px">' + esc(a.returnWhy || "") + ' Revise the sheet on the left and submit it again.</p></div></div>';
+      return;
+    }
+    slot.innerHTML = '<div class="panel"><div class="panel-head"><h3>' + a.id + ' submitted</h3><span class="badge track wait">Awaiting three answers</span></div><div class="pad">' +
+      '<p class="helper" style="margin-top:0">It is in the live queue. Nothing reaches the ledger until a reviewer answers the three questions.</p>' +
+      '<div class="actions"><button class="btn ghost small" type="button" data-go="triage">Open the triage tab</button></div></div></div>';
+  }
+
+  /* ---------- delegated clicks: entry actions, answers, blind sessions ---------- */
+  function download(name, text, mime){
+    var blob = new Blob([text], {type:mime});
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  }
+  document.addEventListener("click", function(ev){
+    var t = ev.target.closest ? ev.target : null;
+    if(!t) return;
+    var el;
+    if((el = t.closest("[data-go]"))){ showTab(el.getAttribute("data-go")); return; }
+    if((el = t.closest("[data-logtoggle]"))){
+      var idt = el.getAttribute("data-logtoggle");
+      state.openLog[idt] = !state.openLog[idt];
+      renderSlot(); return;
+    }
+    if((el = t.closest("[data-silent]"))){
+      var es = byId(state.entries, el.getAttribute("data-silent"));
+      if(!es) return;
+      es.stopFlag = true; es.stopLog = false; es.silentISO = todayISO(); es.status = "stopped";
+      save(); renderAll(); return;
+    }
+    if((el = t.closest("[data-submit-log]"))){
+      var e = byId(state.entries, el.getAttribute("data-submit-log"));
+      if(!e) return;
+      var box = $('[data-logform="' + e.id + '"]'), f = {};
+      $$("[data-f]", box).forEach(function(inp){ f[inp.getAttribute("data-f")] = (inp.value || "").trim(); });
+      var err = $('[data-logerr="' + e.id + '"]', box), spent = parseFloat(f.spent), paidOut = parseFloat(f.paid), today = todayISO();
+      if(!/^\d{4}-\d{2}-\d{2}$/.test(f.stoppedOn) || f.stoppedOn > today || f.stoppedOn < e.regISO){ err.textContent = "Give the stop date, between registration and today."; return; }
+      if(f.spent === "" || isNaN(spent) || spent < 0){ err.textContent = "Enter what was spent, even if it is 0."; return; }
+      if(f.paid === "" || isNaN(paidOut) || paidOut < 0){ err.textContent = "Enter what was paid out so far, even if it is 0."; return; }
+      if(paidOut > e.amount){ err.textContent = "Paid out cannot be more than the " + money(e.amount) + " agreed."; return; }
+      if(spent > paidOut){ err.textContent = "Spent cannot be more than the " + money(paidOut) + " paid out so far. The other " + money(e.amount - paidOut) + " was never paid."; return; }
+      if(f.trigger.length < 10){ err.textContent = "Write the trigger in one line, at least 10 characters."; return; }
+      if(!f.kept){ err.textContent = "Say what was kept. An empty log is no use to the next applicant."; return; }
+      var days = daysBetween(f.stoppedOn, today), late = days > 30;
+      var madeCount = e.struct === "draw" ? Math.max(0, Math.min(6, parseInt(f.payments == null ? "0" : f.payments, 10) || 0)) : null;
+      e.stopLogEntry = {at:fmtStamp(new Date()), stoppedOn:f.stoppedOn, days:days, late:late, trigger:f.trigger, spent:spent,
+        paid:paidOut, payments:madeCount, toReturn:Math.max(0, paidOut - spent), unpaid:e.amount - paidOut,
+        kept:f.kept, notRepeat:f.notRepeat || "Not stated.", link:f.link || ""};
+      e.stopLog = !late; e.stopFlag = late; e.silentISO = late ? today : null; e.status = "stopped";
+      state.openLog[e.id] = false;
+      save(); renderAll(); return;
+    }
+    if((el = t.closest("[data-answer-submit]"))){
+      var ida = el.getAttribute("data-answer-submit");
+      var ta = $('[data-answer-text="' + ida + '"]', el.closest(".logform")), txt = (ta.value || "").trim();
+      if(txt.length < 20){ $('[data-answer-err="' + ida + '"]', el.closest(".logform")).textContent = "At least 20 characters."; return; }
+      if(state.answers[ida]) return;
+      state.answers[ida] = {text:txt, at:fmtStamp(new Date())};
+      save(); renderAll(); return;
+    }
+    /* blind sessions */
+    if((el = t.closest("[data-bsession]"))){
+      var kind = el.getAttribute("data-bsession"), name = ($("#bname-" + kind).value || "").trim();
+      if(name.length < 2){ $("#berr-" + kind).textContent = "Enter the name of the person answering."; return; }
+      session = {kind:kind, name:name, items:{}};
+      BLIND[kind].items().forEach(function(g){ session.items[g.id] = {ans:{}, t0:null, ms:null}; });
+      renderBlind(kind); window.scrollTo(0,0); return;
+    }
+    if(session){
+      var cfg = BLIND[session.kind];
+      if((el = t.closest("[data-bstart]"))){ session.items[el.getAttribute("data-bstart")].t0 = Date.now(); renderBlind(session.kind); return; }
+      if((el = t.closest(".segbtn[data-bid]"))){
+        var s = session.items[el.getAttribute("data-bid")];
+        s.ans[el.getAttribute("data-k")] = parseInt(el.getAttribute("data-val"), 10);
+        if(s.ms == null && cfg.keys.every(function(k){ return s.ans[k] === 0 || s.ans[k] === 1; })) s.ms = Date.now() - s.t0;
+        renderBlind(session.kind); return;
+      }
+      if(t.closest("[data-bcancel]")){ var kc = session.kind; session = null; renderBlind(kc); return; }
+      if(t.closest("[data-bfinish]")){
+        var kf = session.kind, res = {name:session.name, finished:fmtStamp(new Date()), items:{}};
+        Object.keys(session.items).forEach(function(id){ res.items[id] = {ans:session.items[id].ans, min:mins(session.items[id].ms)}; });
+        state.blind[kf] = res; session = null;
+        save(); renderAll(); return;
+      }
+    }
+    if((el = t.closest("[data-bclear]"))){ state.blind[el.getAttribute("data-bclear")] = null; save(); renderAll(); return; }
+    if((el = t.closest("[data-bexport]"))){
+      var kx = el.getAttribute("data-bexport");
+      download("cheap-to-be-wrong-blind-" + kx + ".json", JSON.stringify(state.blind[kx], null, 2), "application/json");
+    }
+  });
+
+  /* Live settlement inside the stop-log form: the payment count drives what was paid out. */
+  document.addEventListener("input", function(ev){
+    var inp = ev.target.closest ? ev.target.closest('[data-f="payments"],[data-f="paid"],[data-f="spent"]') : null;
+    if(!inp) return;
+    var form = inp.closest("[data-logform]");
+    if(!form) return;
+    var e = byId(state.entries, form.getAttribute("data-logform"));
+    if(!e) return;
+    if(inp.getAttribute("data-f") === "payments"){
+      var n = Math.max(0, Math.min(6, parseInt(inp.value || "0", 10) || 0));
+      var paid = perPayment(e) * n;
+      var pf = $('[data-f="paid"]', form); if(pf) pf.value = paid;
+      var sf = $('[data-f="spent"]', form); if(sf) sf.max = paid;
+      var po = $("[data-paidout]", form); if(po) po.textContent = money(paid);
+      var nm = $("[data-notmade]", form); if(nm) nm.textContent = String(6 - n);
+    }
+    var em = $("[data-logerr]", form); if(em) em.textContent = "";
+    settleLine(e, form);
+  });
+
+  document.addEventListener("change", function(ev){
+    var inp = ev.target.closest ? ev.target.closest("[data-bimport]") : null;
+    if(!inp || !inp.files || !inp.files[0]) return;
+    var kind = inp.getAttribute("data-bimport"), cfg = BLIND[kind], fr = new FileReader();
+    fr.onload = function(){
+      var err = $("#berr-" + kind);
+      try{
+        var d = JSON.parse(fr.result), ids = cfg.items().map(function(g){ return g.id; });
+        var ok = d && typeof d.name === "string" && d.items && ids.every(function(id){
+          var it = d.items[id];
+          return it && typeof it.min === "number" && it.ans && cfg.keys.every(function(k){ return it.ans[k] === 0 || it.ans[k] === 1; });
+        });
+        if(!ok){ err.textContent = "That file is not a complete " + kind + " session from this page."; return; }
+        var res = {name:d.name, finished:String(d.finished || ""), items:{}};
+        ids.forEach(function(id){ var a = {}; cfg.keys.forEach(function(k){ a[k] = d.items[id].ans[k]; }); res.items[id] = {ans:a, min:d.items[id].min}; });
+        state.blind[kind] = res; save(); renderAll();
+      }catch(e){ err.textContent = "That file could not be read as JSON."; }
+    };
+    fr.readAsText(inp.files[0]);
+  });
+
+  /* ---------- pilot ---------- */
+  function segBtn(k, v, vv, cur){
+    return '<button type="button" class="segbtn' + (cur === vv ? " on" : "") + '" data-key="' + k + '" data-v="' + v + '" data-val="' + vv + '" aria-pressed="' + (cur === vv) + '">' + (vv ? "Yes" : "No") + '</button>';
+  }
+  function historyList(g){
+    if(!g.changes || !g.changes.length) return "";
+    var off = g.changes.length - Math.min(5, g.changes.length);
+    return '<div class="hist"><h4>Edits logged in this browser · ' + g.changes.length + '</h4>' + g.changes.slice(-5).map(function(c, i){
+      return '<div class="hrow"><span class="at">' + esc(c.at) + '</span><span>' + esc(c.who) + ': ' + CHECK[c.key].label.toLowerCase() + ' <b>' + (c.from ? "Yes" : "No") + ' → ' + (c.to ? "Yes" : "No") + '</b></span>' +
+        '<input type="text" data-note-for="' + g.id + '" data-note-i="' + (off + i) + '" placeholder="Why" value="' + esc(c.note || "") + '"></div>';
+    }).join("") + '</div>';
+  }
+  function grantCard(g){
+    var st = statusOf(g), splits = splitCount(g), rows = "";
+    if(g.checks){
+      rows = CHECKS.map(function(k){
+        var same = g.checks.a[k] === g.checks.b[k];
+        return '<div class="checkrow" data-key="' + k + '"><div class="clabel"><span>' + CHECK[k].label + '</span><em>' + CHECK[k].hint + '</em></div>' +
+          '<div class="seg" role="group" aria-label="Pass A, ' + CHECK[k].label + '"><span class="vtag">A</span>' + segBtn(k,"a",1,g.checks.a[k]) + segBtn(k,"a",0,g.checks.a[k]) + '</div>' +
+          '<div class="seg" role="group" aria-label="Pass B, ' + CHECK[k].label + '"><span class="vtag">B</span>' + segBtn(k,"b",1,g.checks.b[k]) + segBtn(k,"b",0,g.checks.b[k]) + '</div>' +
+          '<div class="match ' + (same ? "same" : "diff") + '">' + (same ? "match" : "split") + '</div></div>';
+      }).join("");
+    } else {
+      rows = '<p class="gnote">' + (st === "closed" ? "No grant was made, so there is no funded claim to check. The artifact is linked below."
+        : "The check has not opened. The money moved and no artifact is public yet.") + '</p>';
+    }
+    var links = g.kind === "public"
+      ? '<div class="glinks">' + (g.sourceUrl ? '<a href="' + esc(g.sourceUrl) + '" target="_blank" rel="noopener">Grant page</a>' : '') +
+          (g.artifactUrl ? '<a href="' + esc(g.artifactUrl) + '" target="_blank" rel="noopener">Artifact</a>' : '') +
+          '<span>' + (g.checkedOn ? "read " + fmtDate(g.checkedOn) : "not read for a check") + '</span><span>posted ' + fmtDate(g.postedOn) + '</span><span>' + payLine(g) + '</span></div>'
+      : '<div class="glinks"><span>Invented. No public source exists.</span></div>';
+    var claimLine = g.claimSupported === false
+      ? '<span class="pill" style="border-color:#dcc3bc;color:var(--red)">' + (g.postMortem ? "claim refuted by the applicant" : "claim not supported") + '</span>'
+      : (g.claimSupported === "partial" ? '<span class="pill">claim partly held</span>' : (g.claimSupported === true ? '<span class="pill" style="border-color:#b7cfbd;color:var(--green)">claim held</span>' : ''));
+    return '<article class="grant" data-id="' + g.id + '"><header class="grant-head">' +
+        '<div class="gid">' + g.id + '<br>' + (g.kind === "public" ? '<span class="tag pub">Public</span>' : '<span class="tag ill">Invented</span>') + '</div>' +
+        '<div><h3 class="gtitle">' + esc(g.title) + '</h3><p class="gmeta">' + esc(g.funder) + ' · ' + esc(g.grantee) + ' · ' + money(g.award) +
+          (g.goal && g.goal !== g.award ? ' of a ' + money(g.goal) + ' goal' : '') + ' · est. ' + money(costFor(g.type)) + ' to check</p></div>' +
+        '<div class="gright"><span class="badge ' + st + '">' + ST_LABEL[st] + '</span>' +
+          (g.stopLog ? '<span class="badge honest">Stop-log filed</span>' : '') + (g.stopFlag ? '<span class="badge silent">Silent stop</span>' : '') +
+          (g.postMortem ? '<span class="badge honest">Public post-mortem</span>' : '') + '</div></header>' +
+      '<div class="confrow">' + claimLine + (g.checks ? '<span>pass A against pass B</span>' : '') +
+        '<span class="split-tag"' + (splits ? "" : " hidden") + '>' + splits + ' split' + (splits === 1 ? "" : "s") + '</span></div>' +
+      rows + '<p class="gnote">' + esc(g.note) + '</p>' + historyList(g) + links + '</article>';
+  }
+  function renderPilot(){
+    $("#grantlist").innerHTML = pubScored().map(grantCard).join("");
+    $("#illlist").innerHTML = state.grants.filter(function(g){ return g.kind === "illustrative"; }).map(grantCard).join("");
+    $("#unscored").innerHTML = state.grants.filter(function(g){ return g.kind === "public" && !g.checks; }).map(grantCard).join("");
+  }
+  function renderPilotStats(){
+    var list = pubScored(), n = list.length, by = {}, agree = 0;
+    CHECKS.forEach(function(k){ by[k] = list.filter(function(g){ return g.checks.a[k] === g.checks.b[k]; }).length; agree += by[k]; });
+    var total = n * CHECKS.length;
+    var totalCost = sum(list.map(function(g){ return costFor(g.type); })), awards = sum(list.map(function(g){ return g.award; }));
+    function cnt(s){ return list.filter(function(g){ return statusOf(g) === s; }).length; }
+    var uses = list.filter(function(g){ return g.checks.a.use === 1 && g.checks.b.use === 1; }).length;
+    var mean = meanCost(), bl = state.blind.pilot, measured = "No outside reader has been timed.";
+    if(bl){
+      var ids = Object.keys(bl.items), per = ids.length ? sum(ids.map(function(id){ return bl.items[id].min; })) / ids.length : 0;
+      measured = "Measured once: " + esc(bl.name) + " took " + Math.round(per * 10) / 10 + " min per grant, " + money(per / 60 * state.rate * 2) + " for two readers.";
+    }
+    $("#pilot-stats").innerHTML =
+      '<div class="stat"><div class="slabel">Pass A against pass B, one reader</div><div class="sval">' + agree + ' of ' + total + '</div>' +
+        '<div class="ssub">' + pct0(total ? agree / total * 100 : 0) + ' of answers match across ' + n + ' grants. ' + CHECKS.map(function(k){ return CHECK[k].label + ' ' + by[k] + '/' + n; }).join(', ') + '. One person, two columns.</div></div>' +
+      '<div class="stat"><div class="slabel">Verified: claim held and three checks</div><div class="sval">' + cnt("verified") + ' of ' + n + '</div>' +
+        '<div class="ssub">' + cnt("partial") + ' partial, ' + cnt("refuted") + ' claim refuted. Delivery and claim are separate fields.</div></div>' +
+      '<div class="stat"><div class="slabel">Outside use confirmed</div><div class="sval down">' + uses + ' of ' + n + '</div>' +
+        '<div class="ssub">A named organisation outside the team used the artifact. On the one yes, the statements sit inside the proposal and predate the grant.</div></div>' +
+      '<div class="stat"><div class="slabel">Estimated check cost, mean</div><div class="sval sm">' + money(mean) + '</div>' +
+        '<div class="ssub">' + money(totalCost) + ' for the five, ' + pct(awards ? totalCost / awards * 100 : 0) + ' of the ' + money(awards) + ' awarded. ' + measured + '</div></div>';
+
+    var diffKeys = CHECKS.filter(function(k){ return by[k] < n; });
+    var small = list.filter(function(g){ return g.award > 0 && costFor(g.type) / g.award * 100 > 2; });
+    var setAside = state.budget * 0.02, afford = mean ? Math.floor(setAside / mean) : 0;
+    $("#pilot-finding").innerHTML =
+      '<div class="fline"><span>Where the two columns differ</span><p>' + (total - agree) + ' of ' + total + ' answers' +
+        (diffKeys.length ? ', on ' + diffKeys.map(function(k){ return CHECK[k].label.toLowerCase() + ' (' + by[k] + ' of ' + n + ' match)'; }).join(' and ') : '') + '. ' +
+        CHECKS.filter(function(k){ return by[k] === n; }).map(function(k){ return CHECK[k].label; }).join(' and ') +
+        (diffKeys.length < CHECKS.length ? ' never differ, which also means those questions did not discriminate on this sample.' : '') + '</p></div>' +
+      '<div class="fline"><span>Cost against the award</span><p>' +
+        (small.length ? small.map(function(g){ return g.id + ' at ' + pct(costFor(g.type) / g.award * 100); }).join(', ') + ' of the award: more than a 2% set-aside covers. ' : 'Every row here stays inside a 2% set-aside. ') +
+        'A 2% set-aside on a ' + money(state.budget) + ' round is ' + money(setAside) + ', which pays for ' + afford + ' checks at the mean estimate. Break-even is one check per ' + money(mean / 0.02) + ' awarded, and the claim sheet takes grants up to $50,000.</p></div>' +
+      '<div class="fline"><span>What this sample cannot say</span><p>Five rows from one platform, picked by hand, with the claims worded and the outcomes coded by the same person afterwards. It cannot say whether two strangers agree, what a check costs, or whether the checks predict what a funder cares about.</p></div>';
+    $("#own-break").textContent = money(mean / 0.02);
+  }
+  function renderGuardrails(){
+    var total = state.budget || 0, mean = meanCost(), afford = mean ? Math.floor(total * 0.02 / mean) : 0;
+    var buckets = [
+      {key:"", pct:70, name:"Six-month check", amt:total * 0.7,
+       txt:"Grants on the standard track. The 2% set-aside pays for " + afford + " checks at the mean estimate, so a round of many small grants cannot check them all."},
+      {key:"ring", pct:20, name:"Ring-fenced long horizon", amt:total * 0.2,
+       txt:"Work with a checkable claim and a stop rule but nothing to open at month six. Read at month 18. Assigned by the reviewer's answers, not requested."},
+      {key:"ctl", pct:10, name:"Comparison arm", amt:total * 0.1,
+       txt:"A conventional review arm kept for comparison. No randomisation unit and no declared outcome yet, so it is a budget line and not a trial."}
+    ];
+    $("#buckets").innerHTML = buckets.map(function(b){
+      return '<div class="bucket ' + b.key + '"><div class="bhead"><b>' + b.name + '</b><span>' + b.pct + '%</span></div><div class="bamt">' + money(b.amt) + '</div>' +
+        '<div class="bbar"><i style="width:' + b.pct + '%"></i></div><p>' + b.txt + '</p></div>';
+    }).join("");
+    var line = $("#cmp-line");
+    line.hidden = !$("#g-compare").checked;
+    if(!line.hidden) line.textContent = "A measured-only round: " + money(total) + " in six-month checks, nothing ring-fenced, no comparison arm. Work that pays off in year two has no track to apply to.";
+  }
+  $("#pilot-rest").addEventListener("click", function(e){
+    var b = e.target.closest ? e.target.closest(".segbtn[data-key]") : null;
+    if(!b) return;
+    var g = byId(state.grants, b.closest(".grant").getAttribute("data-id"));
+    if(!g || !g.checks) return;
+    var k = b.getAttribute("data-key"), v = b.getAttribute("data-v"), vv = parseInt(b.getAttribute("data-val"), 10), from = g.checks[v][k];
+    if(from === vv) return;
+    g.checks[v][k] = vv;
+    if(!g.changes) g.changes = [];
+    g.changes.push({at:fmtStamp(new Date()), who: v === "a" ? "Pass A" : "Pass B", key:k, from:from, to:vv, note:""});
+    save(); renderAll();
+  });
+  document.addEventListener("input", function(e){
+    var inp = e.target.closest ? e.target.closest("[data-note-for]") : null;
+    if(!inp) return;
+    var g = byId(state.grants, inp.getAttribute("data-note-for")), idx = parseInt(inp.getAttribute("data-note-i"), 10);
+    if(g && g.changes && g.changes[idx]){ g.changes[idx].note = inp.value; save(); }
+  });
+  $("#reset-pilot").addEventListener("click", function(){
+    state.grants = clone(SEED); state.apps = []; state.entries = []; state.answers = {};
+    state.queue = CANDIDATES.map(function(c){ return clone(c.pre); });
+    state.rate = 90; state.budget = 500000; state.funderView = false; state.open = {}; state.openLog = {};
+    $("#rate-input").value = 90; $("#round-budget").value = 500000;
+    $("#g-compare").checked = false; $("#lf-fview").checked = false;
+    save(); renderAll();
+  });
+  $("#rate-input").addEventListener("input", function(){
+    var v = parseFloat(this.value);
+    state.rate = isNaN(v) || v < 0 ? 0 : v;
+    save(); renderAll();
+  });
+  $("#round-budget").addEventListener("input", function(){
+    var v = parseFloat(this.value);
+    state.budget = isNaN(v) || v < 0 ? 0 : v;
+    save(); renderPilotStats(); renderGuardrails();
+  });
+  $("#g-compare").addEventListener("change", renderGuardrails);
+
+  /* ---------- ledger ---------- */
+  function embargoLifted(r){ return !!r.embargoISO && todayISO() > r.embargoISO; }
+  function maskedRow(r){ return r.visibility === "embargo" && !state.funderView && !embargoLifted(r); }
+  /* The screen and the export are two different views of an embargo. Funder view is a switch on the
+     screen only: the public export always masks an embargoed row, whatever the switch says. */
+  function exportMasked(r){ return r.visibility === "embargo" && !embargoLifted(r); }
+  function ledgerRows(){
+    var rows = state.grants.map(function(g){
+      var st = statusOf(g);
+      return {id:g.id, kind:g.kind, funder:g.funder, applicant:g.grantee || "", type:g.type, title:g.title, claim:g.claim, award:g.award, goal:g.goal,
+        status:st, cost:costFor(g.type), sortKey:g.checkedOn || g.awardedOn || g.signedOn || g.postedOn, readOn:g.checkedOn, postedOn:g.postedOn, awardedOn:g.awardedOn, signedOn:g.signedOn,
+        stopLog:g.stopLog, stopFlag:g.stopFlag, flagISO:g.stopFlag ? g.checkedOn : null, postMortem:g.postMortem, note:g.note, checks:g.checks,
+        pending:st === "pending", closed:st === "closed", artifactUrl:g.artifactUrl, sourceUrl:g.sourceUrl, visibility:"public"};
+    });
+    var embN = 0;
+    state.entries.slice().sort(function(a, b){ return String(a.stamp).localeCompare(String(b.stamp)); }).forEach(function(e){
+      var st = statusOf(e);
+      if(e.visibility === "embargo") embN++;
+      rows.push({id:e.id, maskId:"EMB-" + embN, kind:"entry", funder:e.funder, applicant:e.applicant, type:e.type, title:e.project, claim:e.claim, award:e.amount, goal:null,
+        status:st, cost:e.cost, sortKey:e.stamp, readOn:null, postedOn:e.regISO, awardedOn:e.regISO, stopLog:e.stopLog, stopFlag:e.stopFlag, flagISO:e.silentISO,
+        note:"", checks:null, pending:st === "pending", closed:false, artifactUrl:"", sourceUrl:"", visibility:e.visibility,
+        embargoUntil:e.embargoUntil, embargoISO:e.embargoISO, entry:e});
+    });
+    rows.sort(function(x, y){
+      if(x.pending !== y.pending) return x.pending ? -1 : 1;
+      if(x.closed !== y.closed) return x.closed ? 1 : -1;
+      return String(y.sortKey).localeCompare(String(x.sortKey));
+    });
+    rows.forEach(function(r){ r.key = maskedRow(r) ? r.maskId : r.id; });
+    return rows;
+  }
+  function detailHTML(r){
+    var e = r.entry, out = "";
+    if(maskedRow(r)){
+      return '<div class="lchecks"><span class="lcheck"><span class="dot"></span>Anonymised entry</span>' +
+        (r.status === "stopped" ? '<span class="lcheck"><span class="dot no"></span>' + (r.stopLog ? "Stopped, stop-log on file" : "Stopped, silent") + '</span>' : '') + '</div>' +
+        '<p class="lnote">Name, funder, exact amount, dates, claim and any log are hidden until the embargo lifts (' + esc(quarter(r.embargoISO)) + '). The export carries the same fields as this row: the masked id, the type, the status, the amount band and the quarter, and it does not include the lift date.</p>' +
+        '<p class="costline">' + esc(r.type) + ' · est. check ' + money(r.cost) + '</p>';
+    }
+    if(e && r.pending){
+      return '<div class="lchecks"><span class="lcheck"><span class="dot"></span>The check has not opened</span></div>' +
+        '<p class="lnote">' + esc(e.applicant) + '. Registered ' + esc(e.registeredOn) + ' on the ' + TRACK_SHORT[e.track].toLowerCase() + ' track. The check opens ' + esc(e.windowClose) + '.</p>' +
+        '<p class="lnote">Claim: ' + esc(r.claim) + '</p>' +
+        '<p class="lnote">' + esc(STRUCT[e.struct].short) + ': ' + money(e.first) + ' paid out, ' + money(e.amount - e.first) + ' not yet paid.</p>' +
+        '<p class="costline">est. check ' + money(r.cost) + ' · artifact: ' + esc(e.artifact || "none named") + '</p>';
+    }
+    if(e){
+      return '<div class="lchecks"><span class="lcheck"><span class="dot no"></span>Stopped before a check</span></div>' +
+        '<p class="lnote">' + esc(e.applicant) + '. Claim: ' + esc(r.claim) + '</p>' + stopLogHTML(e) +
+        (e.stopFlag ? '<p class="warn">' + (e.stopLogEntry ? "The log came after the 30-day limit." : "No stop-log.") + ' Silent-stop flag for 12 months. Unanswered, it holds the next application under this name.</p>' + answerHTML(e.id, e.silentISO)
+          : '<p class="ok">Log filed inside 30 days. The next application under this name keeps normal terms.</p>') +
+        '<p class="costline">No check was run · est. ' + money(r.cost) + ' is what one would have cost</p>';
+    }
+    if(r.closed){
+      out = '<div class="lchecks"><span class="lcheck"><span class="dot no"></span>No grant made</span></div><p class="lnote">' + esc(r.note) + '</p>' +
+        '<p class="costline">' + money(r.award) + ' of a ' + money(r.goal || 0) + ' minimum · ' + dateLine(r) + '</p>';
+    } else if(!r.checks){
+      out = '<div class="lchecks"><span class="lcheck"><span class="dot"></span>No check yet</span></div><p class="lnote">' + esc(r.note) + '</p>' +
+        '<p class="costline">' + dateLine(r, true) + ' · est. check ' + money(r.cost) + '</p>';
+    } else {
+      out = '<div class="lchecks">' + CHECKS.map(function(k){
+        var a = r.checks.a[k], b = r.checks.b[k], same = a === b;
+        return '<span class="lcheck"><span class="dot ' + (same ? (a ? "yes" : "no") : "split") + '"></span>' + CHECK[k].label + ': ' + (same ? (a ? "Yes" : "No") : "Split") + '</span>';
+      }).join("") + '</div><p class="lnote">' + esc(r.note) + '</p>';
+      if(r.status === "refuted") out += '<p class="warn">Delivered, claim refuted' + (r.postMortem ? " in the applicant's own public post-mortem. This ledger did not exist then: no stop-log was filed under these rules and no balance moved." : ".") + '</p>';
+      if(r.status === "stopped") out += r.stopLog ? '<p class="ok">Invented case: stop-log inside 30 days, next application on normal terms.</p>'
+        : '<p class="warn">Invented case: no stop-log, silent-stop flag for 12 months.</p>' + answerHTML(r.id, r.flagISO);
+      out += '<p class="costline">est. ' + money(r.cost) + ' · 2 readers × ' + hoursFor(r.type) + ' h at $' + state.rate + '/hour, not billed and not timed' +
+        ' · ' + dateLine(r) + '</p>';
+    }
+    if(r.kind === "public"){
+      out += '<p class="src">' + (r.sourceUrl ? '<a class="inline" href="' + esc(r.sourceUrl) + '" target="_blank" rel="noopener">Proposal page</a>' : '') +
+        (r.artifactUrl ? '<a class="inline" href="' + esc(r.artifactUrl) + '" target="_blank" rel="noopener">Artifact</a>' : '') + (r.readOn ? '<span>read ' + fmtDate(r.readOn) + '</span>' : '') + '</p>';
+    } else {
+      out += '<p class="src"><span>Invented row. No public source exists.</span></p>';
+    }
+    return out;
+  }
+  function rowHTML(r){
+    var open = !!state.open[r.key], m = maskedRow(r);
+    var badge = '<span class="badge ' + r.status + '">' + ST_LABEL[r.status] + '</span>' +
+      (r.stopLog ? '<span class="badge honest">Stop-log filed</span>' : '') + (r.stopFlag ? '<span class="badge silent">Silent stop</span>' : '') +
+      (r.postMortem ? '<span class="badge honest">Public post-mortem</span>' : '') +
+      (r.visibility === "embargo" && !m ? '<span class="tag fonly">Funder-only</span>' : '');
+    var prov = m ? '<span class="tag emb">Embargo</span>' : (r.kind === "public" ? '<span class="tag pub">Public</span>' : (r.kind === "illustrative" ? '<span class="tag ill">Invented</span>' : '<span class="tag">New</span>'));
+    return '<div class="lgroup"><div class="lrow' + (open ? " open" : "") + '">' +
+      '<div data-label="Entry"><span class="eid">' + r.key + '</span><br>' + prov + '</div>' +
+      '<div data-label="Funder">' + (m ? '<span class="masked">Funder-only</span>' : esc(r.funder)) + '</div>' +
+      '<div data-label="Type"><span class="trk">' + esc(r.type === "Evaluation" ? "Eval" : r.type) + '</span></div>' +
+      '<div data-label="Project" class="c-claim"><span class="claimcell' + (m ? " masked" : "") + '">' + (m ? "Anonymised entry (embargo)" : esc(r.title)) + '</span></div>' +
+      '<div data-label="Award" class="num">' + (m ? '<span class="masked">' + band(r.award) + '</span>' : money(r.award)) + '</div>' +
+      '<div data-label="Outcome">' + badge + '</div>' +
+      '<div data-label="Est. check" class="num">' + money(r.cost) + '</div>' +
+      '<div data-label="Read">' + (m ? '<span class="masked">' + quarter(r.postedOn) + '</span>' : (r.readOn ? fmtDate(r.readOn) : "Not yet")) + '</div>' +
+      '<div class="detcell c-actions"><button class="detbtn" type="button" data-id="' + r.key + '" aria-expanded="' + open + '">' + (open ? "Hide" : "Details") + '</button></div></div>' +
+      '<div class="ldetail" data-detail="' + r.key + '"' + (open ? "" : " hidden") + '>' + detailHTML(r) + '</div></div>';
+  }
+  function renderLedgerStats(rows){
+    var p = rows.filter(function(r){ return r.kind === "public"; });
+    function c(s){ return p.filter(function(r){ return r.status === s; }).length; }
+    var items = [["Public rows", p.length], ["Verified", c("verified")], ["Partial", c("partial")], ["Claim refuted", c("refuted")], ["Pending", c("pending")], ["Not funded", c("closed")],
+      ["New entries", rows.filter(function(r){ return r.kind === "entry"; }).length], ["Invented, not counted", rows.filter(function(r){ return r.kind === "illustrative"; }).length]];
+    $("#ledger-stats").innerHTML = items.map(function(it){ return '<div class="lstat"><b>' + it[1] + '</b><span>' + it[0] + '</span></div>'; }).join("");
+  }
+  function renderCalibration(){
+    var list = pubScored();
+    var groups = [{name:"Closed fully funded", test:function(g){ return g.ev.ratio >= 0.99; }}, {name:"Closed below goal", test:function(g){ return g.ev.ratio < 0.99; }}];
+    $("#calibration").innerHTML = groups.map(function(gr){
+      var rows = list.filter(gr.test), held = rows.filter(function(g){ return g.claimSupported === true; }).length;
+      var rate = rows.length ? held / rows.length * 100 : 0, cost = rows.length ? sum(rows.map(function(g){ return costFor(g.type); })) / rows.length : 0;
+      return '<div class="calrow"><div class="cfunder"><b>' + gr.name + '</b><span>' + rows.length + ' grant' + (rows.length === 1 ? "" : "s") + '</span></div><div class="cbars">' +
+        '<div class="bar"><div class="track"><i style="width:100%"></i></div><span>' + rows.map(function(g){ return pct0(g.ev.ratio * 100); }).join(" · ") + '</span></div>' +
+        '<div class="bar v"><div class="track"><i style="width:' + rate + '%"></i></div><span>claim held ' + held + '/' + rows.length + '</span></div></div>' +
+        '<div class="cgap ' + (rate >= 50 ? "neg" : "pos") + '">' + held + ' of ' + rows.length + '</div><div class="ccost">' + money(cost) + '</div></div>';
+    }).join("");
+  }
+  function renderLedger(){
+    var rows = ledgerRows(), funders = [];
+    rows.forEach(function(r){ if(!maskedRow(r) && funders.indexOf(r.funder) === -1) funders.push(r.funder); });
+    funders.sort();
+    $("#lf-fview").checked = !!state.funderView;
+    var sel = $("#lf-funder");
+    sel.innerHTML = '<option value="all">All</option>' + funders.map(function(f){ return '<option value="' + esc(f) + '">' + esc(f) + '</option>'; }).join("");
+    if(funders.indexOf(state.filter.funder) === -1) state.filter.funder = "all";
+    sel.value = state.filter.funder;
+    $$("#lf-type .chip").forEach(function(c){ c.classList.toggle("on", c.getAttribute("data-v") === state.filter.type); });
+    $$("#lf-status .chip").forEach(function(c){ c.classList.toggle("on", c.getAttribute("data-v") === state.filter.status); });
+    var shown = rows.filter(function(r){
+      if(state.filter.type !== "all" && r.type !== state.filter.type) return false;
+      if(state.filter.status !== "all" && r.status !== state.filter.status) return false;
+      if(state.filter.funder !== "all" && (maskedRow(r) || r.funder !== state.filter.funder)) return false;
+      return true;
+    });
+    $("#ledger-count").textContent = "Showing " + shown.length + " of " + rows.length + " rows";
+    $("#ledger-body").innerHTML = shown.length ? shown.map(rowHTML).join("")
+      : '<div class="pad empty-state">No rows match these filters. Filtering by funder hides embargoed rows, because the funder is one of the hidden fields.</div>';
+    renderLedgerStats(rows);
+    renderCalibration();
+    $("#fview-note").textContent = state.funderView
+      ? "Funder view is on: embargoed rows show in full on this screen, tagged Funder-only. The export below is still the public export and stays masked; this switch does not change it."
+      : "Funder view is a switch on this screen, not an access control, and it never changes the export: the public CSV masks an embargoed row whether it is on or off. A deployment would need a signed-in role, and a rule for which funders get it.";
+  }
+  $("#ledger-filters").addEventListener("click", function(e){
+    var c = e.target.closest ? e.target.closest(".chip") : null;
+    if(!c) return;
+    state.filter[c.getAttribute("data-kind")] = c.getAttribute("data-v");
+    renderLedger();
+  });
+  $("#lf-funder").addEventListener("change", function(){ state.filter.funder = this.value; renderLedger(); });
+  $("#lf-fview").addEventListener("change", function(){ state.funderView = this.checked; state.open = {}; renderLedger(); });
+  $("#ledger-body").addEventListener("click", function(e){
+    var b = e.target.closest ? e.target.closest(".detbtn") : null;
+    if(!b) return;
+    var id = b.getAttribute("data-id");
+    state.open[id] = !state.open[id];
+    renderLedger();
+  });
+  function csvCell(c){
+    var s = String(c == null ? "" : c);
+    return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  }
+  $("#export-csv").addEventListener("click", function(){
+    var head = ["entry","kind","applicant","funder","type","status","award_usd","est_check_cost_usd","posted","paid","signed","read","visibility","source_url","title"];
+    var lines = [head.join(",")];
+    ledgerRows().forEach(function(r){
+      var cells = exportMasked(r)
+        ? [r.maskId, "entry", "funder-only", "funder-only", r.type, r.status, band(r.award), Math.round(r.cost), quarter(r.postedOn), "", "", "", "embargo", "", ""]
+        : [r.id, r.kind === "illustrative" ? "invented" : r.kind, r.applicant, r.funder, r.type, r.status, r.award, Math.round(r.cost), r.postedOn || "", r.awardedOn || "", r.signedOn || "", r.readOn || "", r.visibility, r.sourceUrl || "", r.title];
+      lines.push(cells.map(csvCell).join(","));
+    });
+    download("cheap-to-be-wrong-ledger-public.csv", lines.join("\n"), "text/csv;charset=utf-8");
+  });
+
+  /* ---------- init ---------- */
+  function renderAll(){
+    renderTriage(); renderQueue(); renderBlind("triage");
+    updateClaim(); renderSlot();
+    renderPilot(); renderPilotStats(); renderGuardrails(); renderBlind("pilot");
+    renderLedger();
+  }
+  load();
+  $("#rate-input").value = state.rate;
+  $("#round-budget").value = state.budget;
+  $("#lf-fview").checked = !!state.funderView;
+  $("#g-compare").checked = false;
+  renderAll();
+})();
+</script>
+</body>
+</html>
