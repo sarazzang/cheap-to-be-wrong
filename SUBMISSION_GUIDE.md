@@ -3,7 +3,7 @@
 
 Mangrove Grantmaking 50x hackathon, Track B (Evaluate).
 Prototype file: `index.html`. One file, no build step, no network calls, no tracking.
-Demo: `cheap_to_be_wrong_demo.mp4`, 3 minutes 32 seconds, 1440 × 900, subtitles burned in, no audio.
+Demo: `cheap_to_be_wrong_demo.mp4`, 4 minutes 19 seconds, 1440 × 900, subtitles burned in, voiceover read by the author.
 
 Version 4.3, 12 Dec 2026. v4 answered the review of v3 (41.5/100). v4.1 fixed four things a
 review of v4 found. v4.2 comes from checking v4.1 against its own video: one stale number on the
@@ -26,8 +26,8 @@ says what moved. The video was recorded again from the v4.3 file.
 | Hand in | The prototype, a short video, the form text and the AI disclosure |
 
 These lines are the author's notes from the hackathon page. The v3 notes recorded a 3 to 5 minute
-window for the voiceover. This cut is 3:32 and has no audio. The page was not re-read today:
-check the length rule, and whether the form wants a spoken voiceover, before submitting.
+window for the voiceover. This cut is 4:19 with the author's voice. The page was not re-read
+today: check the length rule, and how the form takes the video, before submitting.
 
 ---
 
@@ -107,7 +107,8 @@ Check: the text of all four tabs was read out of v4.2 and v4.3 in Chromium and c
 differences are the Yes and No labels, the Open and Close controls, the one summary line above
 the five rules, and the order of the blocks on the pilot tab. The scripted checks listed above
 were run again on v4.3 and gave the same output as on v4.2. The video is a recording of the
-v4.3 file.
+v4.3 file, timed to the author's voiceover. The first line of the script gained one sentence
+that says what was built; no other line changed.
 
 ---
 
@@ -138,7 +139,7 @@ v4.3 file.
 
 **AI disclosure (paste into the form):**
 
-> Built with AI assistants. They wrote the code, the page copy, the submission guide and the demo subtitles, and they reviewed the earlier versions; this version is a rebuild from the last review. I set the direction, chose the seven public proposals, did the readings and decided what to keep. The seven public records come from Manifund pages anyone can open, read on 12 Dec 2026. The triage answers were written after the outcomes were known. The two answer columns on the five scored grants are both mine and are not independent. Checking time and cost are estimates; nobody was paid or timed. No outside reader, verification pool or funder exists. The invented rows and the four invented queue applicants are labelled and are in no public count. The demo video was recorded from this file running in headless Chromium; its subtitles are burned in and it has no audio.
+> Built with AI assistants. They wrote the code, the page copy, the submission guide and the demo subtitles, and they reviewed the earlier versions; this version is a rebuild from the last review. I set the direction, chose the seven public proposals, did the readings and decided what to keep. The seven public records come from Manifund pages anyone can open, read on 12 Dec 2026. The triage answers were written after the outcomes were known. The two answer columns on the five scored grants are both mine and are not independent. Checking time and cost are estimates; nobody was paid or timed. No outside reader, verification pool or funder exists. The invented rows and the four invented queue applicants are labelled and are in no public count. The demo video was recorded from this file running in headless Chromium, with burned-in subtitles. The voice is mine, recorded line by line; an AI assistant cut it at the pauses, levelled it and timed the scenes to it.
 
 If an outside person uses the blind mode before you submit, replace "Nobody has used it yet"
 with what the page reports (name or role, how many answers matched, minutes), and add one
@@ -236,11 +237,12 @@ outcomes, and the donors' funding ratio does at least as well.
 
 ---
 
-## 8. Script, 3 minutes 32 seconds
+## 8. Script, 4 minutes 19 seconds
 
-394 words in 23 lines. The video carries these sentences as burned-in subtitles at the times
-below and has no audio. If the form asks for a spoken voiceover, read them over the video; the
-pace is about 112 words a minute.
+410 words in 23 lines, read by the author. The video carries the same sentences as burned-in
+subtitles, and each scene was timed to the recording of its line. The pace is about 100 words a
+minute. The screen recording is scripted; the voice was recorded line by line on a phone, cut at
+the pauses, levelled and placed at the times below.
 
 Click path, in order: triage tab (rule, back-test, finding) → live queue: K. Brandt, R. Osei,
 V. Achterberg → claim sheet, "Fill with an example", payment request "Monthly draw", Submit →
@@ -254,29 +256,29 @@ one on the triage tab.
 
 | Time | Line |
 | --- | --- |
-| 0:00 | Track B asks how a grantmaker tells promising proposals apart. I did not build a way to judge ideas. |
-| 0:09 | A reviewer answers three questions about the proposal: a falsifiable claim, something openable at six months, a stop rule. |
-| 0:19 | Seven public proposals, coded after I knew how they turned out. The page says so. |
-| 0:28 | It disagrees with the donors three times of seven, and it does not sort the outcomes better than they did. |
-| 0:38 | The record decides the terms. This applicant has a verified row, so the application moves ahead of one the reviewer scored higher. |
-| 0:49 | This one has a silent stop that was never answered. It is held, whatever the proposal says. |
-| 0:57 | The applicant fills the claim sheet: claim, artifact, stop rule. Filling a field is not a yes. |
-| 1:06 | Payment is a request: a monthly draw, six payments, the last quarter held for the check. |
-| 1:14 | The sheet goes to the reviewer's queue. Nothing reaches the ledger until the reviewer answers. |
-| 1:23 | Claim: yes. Artifact: yes. Stop rule: yes. The reviewer accepts the draw and registers it. |
-| 1:32 | Now suppose the work stops after three payments. The stop-log asks how many went out. |
-| 1:42 | 4,500 paid, 2,000 spent, so 2,500 goes back. The 7,500 never paid is cancelled, not returned. |
-| 1:53 | Those figures are typed in by whoever files the log. A real ledger would take them from the funder's payment record. |
-| 2:03 | The same numbers sit in the public ledger. |
-| 2:10 | A second applicant asks for a 12 month embargo, and the reviewer registers it the same way. |
-| 2:20 | In the ledger it is one row: a band, a quarter, a type, a status. |
-| 2:27 | Funder view shows the full row on this screen. The export does not follow it: the public CSV stays masked. |
-| 2:37 | No name, no funder, no title, no exact amount or date. The switch changes the screen, not the file. |
-| 2:46 | Five public grants, three outcome questions. One verified, three partial, one refuted by its author. |
-| 2:55 | Both answer columns are mine. 13 of 15 is not agreement between two readers. |
-| 3:03 | A check is estimated at $486; nobody has been paid or timed. On a $10,000 grant that is 5.4%. |
-| 3:12 | No outside reader, no pool and no funder exist yet. Everything here was run by one person. |
-| 3:20 | The blind mode hides my answers, not the Manifund page. That is the next step: the first number that would not be mine. |
+| 0:00 | Track B asks how a grantmaker tells promising proposals apart. I did not build a way to judge ideas. What I built is the part that can be checked: the record that decides the terms. |
+| 0:18 | A reviewer answers three questions about the proposal: a falsifiable claim, something openable at six months, a stop rule. |
+| 0:29 | Seven public proposals, coded after I knew how they turned out. The page says so. |
+| 0:36 | It disagrees with the donors three times of seven, and it does not sort the outcomes better than they did. |
+| 0:46 | The record decides the terms. This applicant has a verified row, so the application moves ahead of one the reviewer scored higher. |
+| 1:00 | This one has a silent stop that was never answered. It is held, whatever the proposal says. |
+| 1:09 | The applicant fills the claim sheet: claim, artifact, stop rule. Filling a field is not a yes. |
+| 1:19 | Payment is a request: a monthly draw, six payments, the last quarter held for the check. |
+| 1:28 | The sheet goes to the reviewer's queue. Nothing reaches the ledger until the reviewer answers. |
+| 1:37 | Claim: yes. Artifact: yes. Stop rule: yes. The reviewer accepts the draw and registers it. |
+| 1:49 | Now suppose the work stops after three payments. The stop-log asks how many went out. |
+| 1:58 | 4,500 paid, 2,000 spent, so 2,500 goes back. The 7,500 never paid is cancelled, not returned. |
+| 2:13 | Those figures are typed in by whoever files the log. A real ledger would take them from the funder's payment record. |
+| 2:25 | The same numbers sit in the public ledger. |
+| 2:30 | A second applicant asks for a 12 month embargo, and the reviewer registers it the same way. |
+| 2:39 | In the ledger it is one row: a band, a quarter, a type, a status. |
+| 2:47 | Funder view shows the full row on this screen. The export does not follow it: the public CSV stays masked. |
+| 3:00 | No name, no funder, no title, no exact amount or date. The switch changes the screen, not the file. |
+| 3:12 | Five public grants, three outcome questions. One verified, three partial, one refuted by its author. |
+| 3:24 | Both answer columns are mine. 13 of 15 is not agreement between two readers. |
+| 3:35 | A check is estimated at $486; nobody has been paid or timed. On a $10,000 grant that is 5.4%. |
+| 3:53 | No outside reader, no pool and no funder exist yet. Everything here was run by one person. |
+| 4:04 | The blind mode hides my answers, not the Manifund page. That is the next step: the first number that would not be mine. |
 
 If someone has used the blind mode by the time you submit, change the last line to say what
 happened: who, how many answers matched, how many minutes. Do not say they were blind to the
@@ -324,7 +326,7 @@ in the file whatever the screen shows.
 3. **Pass A and pass B.** Both columns were changed together on PUB-04 after a review of the previous version. That is what the v2, v3 and v4 files show. If your process was different, correct the sentence. Do not describe the columns as independent.
 4. **Try to get one outside person.** Send them `index.html`. They open the triage tab, type their name, start a blind session and export the JSON. You load it with "Choose File" on your copy. Do the same on the pilot tab if they have another half hour. Then update the three places listed in sections 3 and 8, and keep the caveat about the Manifund page.
 5. Open `index.html` in Chrome and Safari. Click "Reset coding and demo entries", then walk the click path in section 8 once. With Funder view on, press Export public CSV and open the file: the masked row must stay masked.
-6. Check the video length rule on the hackathon page, and whether the form wants a spoken voiceover. This cut is 3:32 with burned-in subtitles and no audio.
+6. Check the video length rule on the hackathon page, and whether the form wants a spoken voiceover. This cut is 4:19 with burned-in subtitles and the author's voice.
 7. Paste the title, one line, description and AI disclosure from section 3.
 8. Submit before Dec 14, 05:00 KST.
 
@@ -332,7 +334,7 @@ in the file whatever the screen shows.
 
 ## 12. Korean quick checklist (사라 님용)
 
-- **낼 것:** `index.html` + 새 영상 `cheap_to_be_wrong_demo.mp4`(3분 32초, 자막 burn-in, 무음) + 3번 섹션의 폼 문구와 AI 고지. 이전 영상들은 자막과 화면이 지금 파일과 안 맞아 못 씁니다.
+- **낼 것:** `index.html` + 새 영상 `cheap_to_be_wrong_demo.mp4`(4분 19초, 자막 burn-in, 본인 목소리) + 3번 섹션의 폼 문구와 AI 고지. 이전 영상들은 자막과 화면이 지금 파일과 안 맞아 못 씁니다.
 - **v4.3에서 고친 것:** 화면만 정리했습니다. 글자를 키우고 진하게, 세 답변은 Yes/No 라벨로, "Why these answers"와 원장의 다섯 규칙은 눌러야 펼쳐지게, 블라인드 상자는 한 줄로 접고, 검증 탭은 숫자 타일을 맨 위로. 규칙·숫자·문장은 바꾸지 않았고 v4.2와 화면 글자를 전부 대조했습니다.
 - **v4.2에서 고친 것:**
   1. stop-log 폼에서 지급 횟수를 바꾸면 "남은 회차" 숫자도 같이 바뀝니다(3회 지급이면 3회 미지급).
